@@ -1,0 +1,1060 @@
+diff --git a/storage/conf.nim b/storage/conf.nim
+index 2762fbb..c7db836 100644
+--- a/storage/conf.nim
++++ b/storage/conf.nim
+@@ -17,6 +17,7 @@ import std/terminal # Is not used in tests
+ 
+ import std/options
+ import std/parseutils
++import std/sequtils
+ import std/strutils
+ import std/typetraits
+ import std/net
+@@ -45,6 +46,7 @@ import ./units
+ import ./utils
+ import ./nat
+ import ./utils/natutils
++import ./rnstransport
+ 
+ from ./blockexchange/engine/downloadmanager import DefaultBlockRetries
+ from ./dht_proxy/protocol import DefaultMaxInFlightLookups
+@@ -167,6 +169,24 @@ type
+       name: "nat"
+     .}: NatConfig
+ 
++    rnsProxy* {.
++      desc:
++        "Connect to peers only over Reticulum, through the Hop bridge's SOCKS5 " &
++        "proxy at this loopback address (127.0.0.1:<port>). The bridge must forward " &
++        "inbound connections to --listen-port on 127.0.0.1",
++      defaultValue: string.none,
++      defaultValueDesc: "disabled",
++      name: "rns-proxy"
++    .}: Option[string]
++
++    rnsDiscovery* {.
++      desc:
++        "Connect to nodes that announce themselves on the Reticulum network. Needs no " &
++        "bootstrap node (requires --rns-proxy)",
++      defaultValue: true,
++      name: "rns-discovery"
++    .}: bool
++
+     netPrivKeyFile* {.
+       desc: "Source of network (secp256k1) private key file path or name",
+       defaultValue: "key",
+@@ -412,6 +432,46 @@ func defaultAddress*(conf: StorageConf): IpAddress =
+ func defaultNatConfig*(): NatConfig =
+   result = NatConfig(hasExtIp: false, nat: NatStrategy.NatAuto)
+ 
++func rnsEnabled*(config: StorageConf): bool =
++  config.rnsProxy.isSome
++
++proc rnsProxyAddress*(config: StorageConf): ?!TransportAddress =
++  ## The local side of the bridge is unauthenticated, so it has to stay on this host.
++  without proxy =? config.rnsProxy:
++    return failure "--rns-proxy is not set"
++  let address =
++    try:
++      initTAddress(proxy)
++    except TransportAddressError as exc:
++      return failure "Invalid --rns-proxy: " & exc.msg
++  if not address.isLoopback() or address.port == Port(0):
++    return failure "--rns-proxy must be a loopback address with a port"
++  success address
++
++proc validateRnsConfig*(config: StorageConf): ?!void =
++  ## Reticulum mode never uses IP to reach peers, so options that need IP are refused.
++  if not config.rnsEnabled:
++    return success()
++
++  discard ?config.rnsProxyAddress
++
++  if config.listenPort == Port(0):
++    return failure "--rns-proxy requires --listen-port"
++
++  if config.nat.hasExtIp or config.autonatServer or config.isRelayServer:
++    return
++      failure "--rns-proxy excludes --nat=extip, --autonat-server and --relay-server"
++
++  if config.mixEnabled or config.dhtProxyServer:
++    return failure "--rns-proxy excludes --mix-enabled and --dht-proxy-server"
++
++  for record in config.bootstrapNodes:
++    let addresses = record.data.addresses
++    if addresses.len == 0 or not addresses.allIt(it.address.isRnsAddress):
++      return failure "--rns-proxy requires bootstrap nodes with only /rns addresses"
++
++  success()
++
+ func validateAutonatConfig*(config: StorageConf): ?!void =
+   # An autonat or relay server must be Reachable, assumed with extIp.
+   # In other words, a node cannot be autonat server AND autonat client.
+@@ -425,7 +485,7 @@ func validateAutonatConfig*(config: StorageConf): ?!void =
+   if config.dhtProxyServer and not config.nat.hasExtIp:
+     return failure "--dht-proxy-server requires --nat=extip:<IP>"
+ 
+-  if config.bootstrapNodes.len == 0 and not config.nat.hasExtIp:
++  if config.bootstrapNodes.len == 0 and not config.nat.hasExtIp and not config.rnsEnabled:
+     return failure "--nat=auto requires --bootstrap-node"
+ 
+   if config.natNumPeersToAsk < 1:
+diff --git a/storage/discovery.nim b/storage/discovery.nim
+index f5328de..dfa000e 100644
+--- a/storage/discovery.nim
++++ b/storage/discovery.nim
+@@ -422,6 +422,12 @@ proc advertisement(d: Discovery): Result[seq[byte], string] =
+       return err("Cannot sign the advertisement: " & $error)
+   ok(signed.encode())
+ 
++proc addPeer*(d: Discovery, peerId: PeerId, address: MultiAddress) =
++  ## Adds a connected peer to the DHT, if it answers a lookup.
++  let peer = @[PeerInfo(peerId: peerId, addrs: @[address])]
++  d.kad.admitPeers(peer)
++  d.serviceDiscovery.admitPeers(peer)
++
+ proc startAdvertisingServices*(d: Discovery) =
+   if d.providedServices.len == 0:
+     return
+diff --git a/storage/multiaddress_exts.nim b/storage/multiaddress_exts.nim
+index 52a774c..077a206 100644
+--- a/storage/multiaddress_exts.nim
++++ b/storage/multiaddress_exts.nim
+@@ -1,3 +1,4 @@
+ includeFile "libp2p_mix_transport/address/ext.nim"
++includeFile "rnsaddress_ext.nim"
+ 
+-const AddressExts = [MixAddressExt]
++const AddressExts = [MixAddressExt, RnsAddressExt]
+diff --git a/storage/multicodec_exts.nim b/storage/multicodec_exts.nim
+index f87c274..c4fff02 100644
+--- a/storage/multicodec_exts.nim
++++ b/storage/multicodec_exts.nim
+@@ -11,4 +11,5 @@ const CodecExts =
+     ("storage-root", 0xCD03),
+     ("storage-name", 0xCD04),
+     ("storage-name-record", 0xCD05),
++    ("rns", 0x300010),
+   ] & @MixTransportCodecExts
+diff --git a/storage/rnsaddress_ext.nim b/storage/rnsaddress_ext.nim
+new file mode 100644
+index 0000000..c18c9a3
+--- /dev/null
++++ b/storage/rnsaddress_ext.nim
+@@ -0,0 +1,46 @@
++# Included into libp2p's multiaddress module at compile time (see
++# multiaddress_exts.nim), so these declarations use that module's scope.
++#
++# /rns/<destination>: a Reticulum destination hash as 32 lowercase hex digits.
++
++const RnsDestinationSize = 16
++
++proc rnsStB(s: string, vb: var VBuffer): bool =
++  if s.len != RnsDestinationSize * 2:
++    return false
++  var destination: array[RnsDestinationSize, byte]
++  for i, c in s:
++    let digit =
++      case c
++      of '0' .. '9':
++        byte(ord(c) - ord('0'))
++      of 'a' .. 'f':
++        byte(ord(c) - ord('a') + 10)
++      else:
++        return false
++    destination[i div 2] = destination[i div 2] * 16 + digit
++  vb.writeArray(destination)
++  true
++
++proc rnsBtS(vb: var VBuffer, s: var string): bool =
++  const HexDigits = "0123456789abcdef"
++  var destination: array[RnsDestinationSize, byte]
++  if vb.readArray(destination) != RnsDestinationSize:
++    return false
++  s = newStringOfCap(RnsDestinationSize * 2)
++  for b in destination:
++    s.add(HexDigits[int(b shr 4)])
++    s.add(HexDigits[int(b and 0x0f)])
++  true
++
++proc rnsVB(vb: var VBuffer): bool =
++  var destination: array[RnsDestinationSize, byte]
++  vb.readArray(destination) == RnsDestinationSize
++
++const RnsAddressExt = MAProtocol(
++  mcodec: multiCodec("rns"),
++  kind: Fixed,
++  size: RnsDestinationSize,
++  coder:
++    Transcoder(stringToBuffer: rnsStB, bufferToString: rnsBtS, validateBuffer: rnsVB),
++)
+diff --git a/storage/rnsdiscovery.nim b/storage/rnsdiscovery.nim
+new file mode 100644
+index 0000000..7a4f253
+--- /dev/null
++++ b/storage/rnsdiscovery.nim
+@@ -0,0 +1,159 @@
++## Logos Storage
++## Copyright (c) 2026 Status Research & Development GmbH
++## Licensed under either of
++##  * Apache License, version 2.0, ([LICENSE-APACHE](LICENSE-APACHE))
++##  * MIT license ([LICENSE-MIT](LICENSE-MIT))
++## at your option.
++## This file may not be copied, modified, or distributed except according to
++## those terms.
++
++## Connects to nodes that announced themselves on the Reticulum network.
++##
++## The bridge hears the announces of other Storage bridges. They carry a destination and no
++## peer id: the peer id comes from the connection. Reticulum has proven by then that the peer
++## holds the key of the destination.
++
++{.push raises: [].}
++
++import std/[algorithm, random, sequtils, sets, tables]
++
++import pkg/chronos
++import pkg/chronicles
++import pkg/libp2p
++import pkg/results
++
++import ./rnstransport
++
++logScope:
++  topics = "storage rnsdiscovery"
++
++const
++  DefaultLookupInterval* = chronos.seconds(10)
++  DialTimeout = chronos.seconds(30)
++
++  # Peers to be connected to before this stops to look for more. The DHT works from there.
++  TargetPeers = 6
++
++  # Until a destination that answered, or that a connected peer claims, is dialed again
++  RedialInterval = chronos.minutes(30)
++  InitialBackoff = chronos.minutes(1)
++
++type
++  PeerFound* = proc(peerId: PeerId, address: MultiAddress) {.gcsafe, raises: [].}
++    ## Called once the peer is connected.
++
++  Candidate = object
++    due: Moment
++    failures: int
++    peer: Opt[PeerId] ## Who answered there.
++    claimed: bool ## A connected peer said once that it is there.
++
++  RnsDiscovery* = ref object
++    switch: Switch
++    bridge: TransportAddress
++    interval: chronos.Duration
++    onPeer: PeerFound
++    candidates: Table[MultiAddress, Candidate]
++    loop: Future[void]
++
++proc new*(
++    T: type RnsDiscovery,
++    switch: Switch,
++    bridge: TransportAddress,
++    onPeer: PeerFound,
++    interval = DefaultLookupInterval,
++): T =
++  T(switch: switch, bridge: bridge, onPeer: onPeer, interval: interval)
++
++proc missingPeers(self: RnsDiscovery): int =
++  ## Peers that connected by themselves fill at most half of the places. Otherwise a few
++  ## of them could keep this node from all others.
++  let
++    switch = self.switch
++    chosen = self.candidates.values.toSeq.countIt(
++      it.peer.isSome and switch.isConnected(it.peer.get)
++    )
++    others = switch.connectedPeers().len - chosen
++  return TargetPeers - chosen - min(others, TargetPeers div 2)
++
++proc skip(self: RnsDiscovery, address: MultiAddress, now: Moment): bool =
++  ## Whether not to dial `address` now.
++  var candidate = self.candidates.getOrDefault(address)
++  let switch = self.switch
++  if candidate.due > now:
++    return true
++  if candidate.peer.isSome and switch.isConnected(candidate.peer.get):
++    return true
++  let addressBook = switch.peerStore[AddressBook]
++  if candidate.claimed or not switch.connectedPeers().anyIt(address in addressBook[it]):
++    return false
++  # Nothing proves the claim, so it does not hold forever.
++  candidate.claimed = true
++  candidate.due = now + RedialInterval
++  self.candidates[address] = candidate
++  return true
++
++proc connect(
++    self: RnsDiscovery, address: MultiAddress
++) {.async: (raises: [CancelledError]).} =
++  var candidate = self.candidates.getOrDefault(address)
++  try:
++    let dial = self.switch.connect(address, allowUnknownPeerId = true)
++    if not await dial.withTimeout(DialTimeout):
++      raise newException(DialFailedError, "timed out")
++    let peerId = await dial
++    info "Connected to a peer that announced itself", peerId, address
++    candidate = Candidate(due: Moment.now() + RedialInterval, peer: Opt.some(peerId))
++    self.onPeer(peerId, address)
++  except DialFailedError as e:
++    debug "Cannot connect to an announced destination", address, error = e.msg
++    candidate.failures.inc()
++    let backoff = InitialBackoff * (1 shl min(candidate.failures - 1, 5))
++    candidate.due = Moment.now() + min(backoff, RedialInterval)
++  self.candidates[address] = candidate
++
++proc lookup(self: RnsDiscovery) {.async: (raises: [CancelledError]).} =
++  ## Asks the bridge for the destinations it knows and connects to some of them.
++  let missing = self.missingPeers()
++  if missing <= 0:
++    return
++  let known = (await knownRnsPeers(self.bridge)).valueOr:
++    debug "Cannot read the announced destinations", error
++    return
++  let
++    now = Moment.now()
++    announced = known.toHashSet()
++  for address in toSeq(self.candidates.keys):
++    if address notin announced:
++      self.candidates.del(address)
++  for address in known:
++    if address notin self.candidates:
++      # Two nodes can hear each other at the same moment. They should not both dial.
++      let delay = self.interval * rand(100) div 100
++      self.candidates[address] = Candidate(due: now + delay)
++
++  var due = known.filterIt(not self.skip(it, now))
++  shuffle(due)
++  # Destinations that do not answer must not crowd out the others.
++  due.sort(
++    proc(a, b: MultiAddress): int =
++      cmp(
++        self.candidates.getOrDefault(a).failures,
++        self.candidates.getOrDefault(b).failures,
++      )
++  )
++  await allFutures(due[0 ..< min(missing, due.len)].mapIt(self.connect(it)))
++
++proc run(self: RnsDiscovery) {.async: (raises: [CancelledError]).} =
++  while true:
++    await self.lookup()
++    await sleepAsync(self.interval)
++
++proc start*(self: RnsDiscovery) =
++  if self.loop.isNil:
++    self.loop = self.run()
++
++proc stop*(self: RnsDiscovery) {.async: (raises: []).} =
++  if not self.loop.isNil:
++    await noCancel self.loop.cancelAndWait()
++    self.loop = nil
+diff --git a/storage/rnstransport.nim b/storage/rnstransport.nim
+new file mode 100644
+index 0000000..1f286ea
+--- /dev/null
++++ b/storage/rnstransport.nim
+@@ -0,0 +1,252 @@
++## Logos Storage
++## Copyright (c) 2026 Status Research & Development GmbH
++## Licensed under either of
++##  * Apache License, version 2.0, ([LICENSE-APACHE](LICENSE-APACHE))
++##  * MIT license ([LICENSE-MIT](LICENSE-MIT))
++## at your option.
++## This file may not be copied, modified, or distributed except according to
++## those terms.
++
++## libp2p transport over Reticulum, through a local Hop bridge.
++##
++## Outbound connections go to the bridge's SOCKS5 port, which opens a Reticulum link to
++## the destination in the ``/rns/<destination>`` address. The bridge connects each inbound
++## link to this transport's loopback listener.
++
++{.push raises: [].}
++
++import std/strutils
++
++import pkg/chronos
++import pkg/chronicles
++import pkg/libp2p
++import pkg/libp2p/stream/connection
++import pkg/libp2p/transports/[transport, tcptransport]
++import pkg/libp2p/upgrademngrs/upgrade
++import pkg/results
++import pkg/stew/byteutils
++
++logScope:
++  topics = "storage rnstransport"
++
++const
++  RnsDestinationSize = 16
++  RnsHostSuffix = ".rns"
++  RnsSelfHost = "self" & RnsHostSuffix
++  RnsPeersHost = "peers" & RnsHostSuffix
++
++  SocksVersion = 5'u8
++  SocksNoAuth = 0'u8
++  SocksDomain = 3'u8
++  SocksConnect = 1'u8
++  SocksResolve = 0xf0'u8 # As in Tor's SOCKS extensions.
++  SocksSucceeded = 0'u8
++  SocksHostUnreachable = 4'u8
++
++  # More than the bridge remembers.
++  MaxKnownPeers = 2048
++
++  # The bridge answers a query at once. Another program on its port may not.
++  QueryTimeout = 10.seconds
++
++type
++  RnsTransport* = ref object of Transport
++    bridge: TransportAddress
++    listener: MultiAddress
++    tcpTransport: TcpTransport
++
++  SocksFailure = object
++    status: byte ## 0 unless the bridge answered with another one.
++    msg: string
++
++proc isRnsAddress*(ma: MultiAddress): bool {.gcsafe, raises: [].} =
++  ## True for exactly ``/rns/<destination>``. Usable as a ``PeerAddressPolicy``.
++  let protocols = ma.protocols.valueOr:
++    return false
++  protocols == @[multiCodec("rns")]
++
++proc unspecifiedRnsAddress*(): MultiAddress =
++  ## Listen address to configure: the bridge owns the destination, so the real one is
++  ## known only once the transport has started.
++  MultiAddress.init("/rns/" & "00".repeat(RnsDestinationSize)).expect("valid address")
++
++proc rnsHost(ma: MultiAddress): Opt[string] =
++  if not ma.isRnsAddress or ma == unspecifiedRnsAddress():
++    return Opt.none(string)
++  let destination = ma.protoArgument().valueOr:
++    return Opt.none(string)
++  Opt.some(byteutils.toHex(destination) & RnsHostSuffix)
++
++proc parseRnsHost(host: string): Opt[MultiAddress] =
++  if not host.endsWith(RnsHostSuffix):
++    return Opt.none(MultiAddress)
++  let ma = MultiAddress.init("/rns/" & host[0 ..^ (RnsHostSuffix.len + 1)]).valueOr:
++    return Opt.none(MultiAddress)
++  if ma.rnsHost.isNone:
++    return Opt.none(MultiAddress)
++  Opt.some(ma)
++
++proc request(
++    client: StreamTransport, command: byte, host: string
++): Future[Result[string, SocksFailure]] {.
++    async: (raises: [common.TransportError, CancelledError])
++.} =
++  ## One SOCKS5 exchange. Returns the domain name in the reply, if it has one.
++  discard await client.write(@[SocksVersion, 1'u8, SocksNoAuth])
++  var methodReply: array[2, byte]
++  await client.readExactly(addr methodReply[0], methodReply.len)
++  if methodReply != [SocksVersion, SocksNoAuth]:
++    return err(SocksFailure(msg: "bridge refused the SOCKS5 greeting"))
++
++  discard await client.write(
++    @[SocksVersion, command, 0'u8, SocksDomain, byte(host.len)] & host.toBytes &
++      @[0'u8, 0'u8]
++  )
++  var header: array[5, byte]
++  await client.readExactly(addr header[0], header.len)
++  if header[0] != SocksVersion:
++    return err(SocksFailure(msg: "bridge sent an invalid SOCKS5 reply"))
++  if header[1] != SocksSucceeded:
++    return err(
++      SocksFailure(
++        status: header[1],
++        msg: "bridge could not serve the request, SOCKS5 status " & $header[1],
++      )
++    )
++
++  # The header already holds the first byte of the address.
++  let rest =
++    case header[3]
++    of 1'u8:
++      3
++    of SocksDomain:
++      int(header[4])
++    else:
++      return err(SocksFailure(msg: "bridge sent an unknown address type"))
++  var body = newSeq[byte](rest + 2)
++  await client.readExactly(addr body[0], body.len)
++  if header[3] == SocksDomain:
++    ok(string.fromBytes(body.toOpenArray(0, rest - 1)))
++  else:
++    ok("")
++
++proc resolve(
++    bridge: TransportAddress, host: string
++): Future[Result[string, SocksFailure]] {.async: (raises: [CancelledError]).} =
++  ## Asks the bridge itself, without using the network.
++  var client: StreamTransport
++  let query = proc(): Future[Result[string, SocksFailure]] {.
++      async: (raises: [common.TransportError, CancelledError])
++  .} =
++    client = await connect(bridge)
++    await client.request(SocksResolve, host)
++  try:
++    return await query().wait(QueryTimeout)
++  except AsyncTimeoutError:
++    return err(SocksFailure(msg: "the Reticulum bridge does not answer"))
++  except common.TransportError as e:
++    return err(SocksFailure(msg: "cannot use the Reticulum bridge: " & e.msg))
++  finally:
++    safeCloseWait(client)
++
++proc new*(
++    T: type RnsTransport, bridge: TransportAddress, listenPort: Port, upgrade: Upgrade
++): T =
++  ## ``bridge`` is the SOCKS5 address of the Hop bridge, whose ``--forward`` option must
++  ## name ``listenPort`` on 127.0.0.1.
++  let
++    flags = {ServerFlags.ReuseAddr, ServerFlags.TcpNoDelay}
++    self = T(
++      bridge: bridge,
++      listener:
++        MultiAddress.init("/ip4/127.0.0.1/tcp/" & $listenPort).expect("valid address"),
++      upgrader: upgrade,
++      tcpTransport: TcpTransport.new(flags, upgrade),
++    )
++  procCall Transport(self).initialize()
++  self
++
++method handles*(
++    self: RnsTransport, address: MultiAddress
++): bool {.gcsafe, raises: [].} =
++  address.isRnsAddress
++
++method start*(
++    self: RnsTransport, addrs: seq[MultiAddress]
++) {.async: (raises: [LPError, transport.TransportError, CancelledError]).} =
++  if self.running:
++    warn "Reticulum transport already started"
++    return
++
++  let host = (await self.bridge.resolve(RnsSelfHost)).valueOr:
++    raise newException(TransportStartError, error.msg)
++  let own = parseRnsHost(host).valueOr:
++    raise newException(TransportStartError, "Bridge returned an invalid destination")
++
++  await self.tcpTransport.start(@[self.listener])
++  await procCall Transport(self).start(@[own])
++  info "Reticulum transport started", address = own
++
++method stop*(self: RnsTransport) {.async: (raises: []).} =
++  let wasRunning = self.running
++  await procCall Transport(self).stop()
++  if wasRunning:
++    await self.tcpTransport.stop()
++
++method accept*(
++    self: RnsTransport
++): Future[RawConn] {.async: (raises: [transport.TransportError, CancelledError]).} =
++  let conn = await self.tcpTransport.accept()
++  if conn.isNil:
++    return nil
++  # The socket's addresses belong to the bridge. Reticulum does not name the caller.
++  conn.observedAddr = Opt.none(MultiAddress)
++  conn.localAddr = Opt.none(MultiAddress)
++  conn
++
++method dial*(
++    self: RnsTransport,
++    hostname: string,
++    address: MultiAddress,
++    peerId: Opt[PeerId] = Opt.none(PeerId),
++    dir: Direction = Direction.Out,
++): Future[RawConn] {.async: (raises: [transport.TransportError, CancelledError]).} =
++  let host = address.rnsHost.valueOr:
++    raise newException(TransportDialError, "Not a Reticulum address: " & $address)
++  trace "Dialing over Reticulum", peerId, address
++  var client: StreamTransport
++  let reply =
++    try:
++      client = await connect(self.bridge, flags = {SocketFlags.TcpNoDelay})
++      await client.request(SocksConnect, host)
++    except CancelledError as e:
++      safeCloseWait(client)
++      raise e
++    except common.TransportError as e:
++      safeCloseWait(client)
++      raise
++        newException(TransportDialError, "Cannot use the Reticulum bridge: " & e.msg, e)
++  if reply.isErr:
++    safeCloseWait(client)
++    raise newException(TransportDialError, reply.error.msg)
++  self.tcpTransport.connHandler(
++    client, Opt.none(MultiAddress), Opt.none(MultiAddress), dir
++  )
++
++proc knownRnsPeers*(
++    bridge: TransportAddress
++): Future[Result[seq[MultiAddress], string]] {.async: (raises: [CancelledError]).} =
++  ## The destinations of other Storage bridges that the bridge has heard announces from.
++  var
++    peers: seq[MultiAddress]
++    query = RnsPeersHost
++  while peers.len < MaxKnownPeers:
++    let host = (await bridge.resolve(query)).valueOr:
++      if error.status == SocksHostUnreachable:
++        break
++      return err(error.msg)
++    let peer = parseRnsHost(host).valueOr:
++      return err("bridge returned an invalid destination")
++    peers.add(peer)
++    query = host[0 ..^ (RnsHostSuffix.len + 1)] & "." & RnsPeersHost
++  ok(peers)
+diff --git a/storage/storage.nim b/storage/storage.nim
+index 39a7f4b..6308e3f 100644
+--- a/storage/storage.nim
++++ b/storage/storage.nim
+@@ -33,6 +33,8 @@ import pkg/taskpools
+ import ./node
+ import ./manifest/protocol
+ import ./conf
++import ./rnsdiscovery
++import ./rnstransport
+ import ./rng as random
+ import ./rest/api
+ import ./stores
+@@ -77,6 +79,7 @@ type
+     serviceProviders: Option[ServiceProviders]
+     holePunchHandler: Option[connmanager.PeerEventHandler]
+     bootstrapDials: Future[void].Raising([CancelledError])
++    rnsDiscovery: Option[RnsDiscovery]
+     mixAddressObserver: PeerInfoObserver
+     mixMapper: AddressMapper
+     mixTransport: MixTransport
+@@ -205,7 +208,7 @@ proc start*(self: StorageServer) {.async.} =
+       realPort = maybePort.get
+       break
+ 
+-  if realPort == Port(0):
++  if realPort == Port(0) and not self.config.rnsEnabled:
+     raise newException(StorageError, "Failed to determine the real TCP port")
+ 
+   let peerInfo = self.storageNode.switch.peerInfo
+@@ -300,6 +303,9 @@ proc start*(self: StorageServer) {.async.} =
+     if self.restServer != nil:
+       self.restServer.start()
+ 
++    if self.rnsDiscovery.isSome:
++      self.rnsDiscovery.get.start()
++
+     self.isStarted = true
+   finally:
+     if not self.isStarted:
+@@ -315,6 +321,8 @@ proc stop*(s: StorageServer) {.async.} =
+   notice "Stopping Storage node"
+ 
+   await s.bootstrapDials.cancelAndWait()
++  if s.rnsDiscovery.isSome:
++    await s.rnsDiscovery.get.stop()
+ 
+   if s.natMapper.isSome:
+     s.natMapper.get.stop()
+@@ -438,8 +446,15 @@ proc new*(
+   if err =? config.validateAutonatConfig().errorOption:
+     raise newException(StorageError, err.msg)
+ 
++  if err =? config.validateRnsConfig().errorOption:
++    raise newException(StorageError, err.msg)
++
+   # Switch
+-  let listenMultiAddr = getMultiAddrWithIpAndTcpPort(config.listenIp, config.listenPort)
++  let listenMultiAddr =
++    if config.rnsEnabled:
++      unspecifiedRnsAddress()
++    else:
++      getMultiAddrWithIpAndTcpPort(config.listenIp, config.listenPort)
+ 
+   let relayClient = RelayClient.new()
+   let relay: Relay =
+@@ -460,17 +475,29 @@ proc new*(
+     .withMaxConnections(config.maxPeers)
+     .withAgentVersion(config.agentString)
+     .withSignedPeerRecord(true)
+-    .withCircuitRelay(relay)
+ 
+   let bootstrapNodes = config.bootstrapNodes
+-  if bootstrapNodes.len == 0:
++  if bootstrapNodes.len == 0 and not (config.rnsEnabled and config.rnsDiscovery):
+     warn "Node has no bootstrap node and will NOT be bootstrapped"
+ 
+   var autonatConfig = none(AutonatV2ServiceConfig)
++  if config.rnsEnabled:
++    # A Reticulum destination is reachable without NAT traversal or relays. The policy
++    # keeps IP addresses from being announced, stored or dialed.
++    let bridge = config.rnsProxyAddress.expect("validated above")
++    switchBuilder = switchBuilder.withAddressPolicy(isRnsAddress).withTransport(
++        proc(transport: TransportConfig): Transport =
++          RnsTransport.new(bridge, config.listenPort, transport.upgr)
++      )
++  else:
++    switchBuilder = switchBuilder.withCircuitRelay(relay).withTcpTransport(
++        {ServerFlags.ReuseAddr, ServerFlags.TcpNoDelay}
++      )
++
+   if config.autonatServer:
+     info "AutoNAT server enabled"
+     switchBuilder = switchBuilder.withAutonatV2Server()
+-  elif not config.nat.hasExtIp:
++  elif not config.nat.hasExtIp and not config.rnsEnabled:
+     info "AutoNAT client enabled", scheduleInterval = config.natScheduleInterval
+     autonatConfig = some(
+       AutonatV2ServiceConfig.new(
+@@ -489,9 +516,7 @@ proc new*(
+     # addresses.
+     switchBuilder = switchBuilder.withAddressPolicy(dialableMixAddressPolicy)
+ 
+-  let switch = switchBuilder
+-    .withTcpTransport({ServerFlags.ReuseAddr, ServerFlags.TcpNoDelay})
+-    .build()
++  let switch = switchBuilder.build()
+ 
+   var taskPool: Taskpool
+ 
+@@ -527,7 +552,9 @@ proc new*(
+ 
+   # If the network is public, use dialable mix address policy to filter
+   # out private addresses and UDP addresses.
+-  if isPublicNetwork(networkAddrs):
++  if config.rnsEnabled:
++    kadAddressPolicy = isRnsAddress
++  elif isPublicNetwork(networkAddrs):
+     kadAddressPolicy = dialableMixAddressPolicy
+ 
+   let
+@@ -536,7 +563,7 @@ proc new*(
+       switch,
+       bootstrapNodes = bootstrapNodes.mapIt(it.toPeerIdAndAddrs()),
+       dhtMixProxies = config.dhtMixProxies,
+-      isServer = config.nat.hasExtIp or config.autonatServer,
++      isServer = config.nat.hasExtIp or config.autonatServer or config.rnsEnabled,
+       addressPolicy = kadAddressPolicy,
+       providedServices = providedServices(
+         config.autonatServer,
+@@ -797,6 +824,17 @@ proc new*(
+     mixTransport: nil,
+   )
+ 
++  if config.rnsEnabled and config.rnsDiscovery:
++    let bridge = config.rnsProxyAddress.expect("validated above")
++    result.rnsDiscovery = some(
++      RnsDiscovery.new(
++        switch,
++        bridge,
++        onPeer = proc(peerId: PeerId, address: MultiAddress) =
++          discovery.addPeer(peerId, address),
++      )
++    )
++
+   # PeerInfo calls observers synchronously in registration order after signing.
+   # Register before callers or switch services can subscribe to address changes.
+   if config.mixEnabled or config.dhtProxyServer:
+diff --git a/tests/storage/testconf.nim b/tests/storage/testconf.nim
+index 9fcae3b..c41a82f 100644
+--- a/tests/storage/testconf.nim
++++ b/tests/storage/testconf.nim
+@@ -156,3 +156,43 @@ suite "Conf - parseCmdArg":
+   test "rejects an invalid signed peer record":
+     expect ConfigurationError:
+       discard parseCmdArg(SignedPeerRecord, "not-an-spr")
++
++suite "Conf - validateRnsConfig":
++  proc rnsConfig(): StorageConf =
++    result = validConfig()
++    result.bootstrapNodes = @[]
++    result.rnsProxy = some("127.0.0.1:4250")
++    result.listenPort = Port(8070)
++
++  test "is not needed without a proxy":
++    check validConfig().validateRnsConfig().isOk
++
++  test "accepts a loopback proxy without bootstrap nodes":
++    check:
++      rnsConfig().validateRnsConfig().isOk
++      rnsConfig().validateAutonatConfig().isOk
++
++  test "rejects a proxy that is not a loopback address with a port":
++    for proxy in ["1.2.3.4:4250", "127.0.0.1:0", "127.0.0.1", "example.com:1", ""]:
++      var config = rnsConfig()
++      config.rnsProxy = some(proxy)
++      check config.validateRnsConfig().isErr
++
++  test "rejects a missing listen port":
++    var config = rnsConfig()
++    config.listenPort = Port(0)
++    check config.validateRnsConfig().isErr
++
++  test "rejects options that need IP":
++    var config = rnsConfig()
++    config.nat = nat.NatConfig(hasExtIp: true, extIp: parseIpAddress("1.2.3.4"))
++    check config.validateRnsConfig().isErr
++
++    config = rnsConfig()
++    config.mixEnabled = true
++    check config.validateRnsConfig().isErr
++
++  test "rejects bootstrap nodes with IP addresses":
++    var config = rnsConfig()
++    config.bootstrapNodes = @[SignedPeerRecord.example]
++    check config.validateRnsConfig().isErr
+diff --git a/tests/storage/testrnstransport.nim b/tests/storage/testrnstransport.nim
+new file mode 100644
+index 0000000..58b90fd
+--- /dev/null
++++ b/tests/storage/testrnstransport.nim
+@@ -0,0 +1,245 @@
++import std/[sequtils, strutils]
++
++import pkg/chronos
++import pkg/libp2p
++import pkg/libp2p/transports/transport
++import pkg/libp2p/upgrademngrs/upgrade
++import pkg/stew/byteutils
++
++import ../asynctest
++import ../checktest
++import ./helpers
++import ../../storage/[rnsdiscovery, rnstransport]
++
++const
++  OwnHash = "00112233445566778899aabbccddeeff"
++  PeerHash = "ffeeddccbbaa99887766554433221100"
++
++type FakeBridge = ref object
++  ## Answers SOCKS5 requests and echoes what follows a successful CONNECT.
++  server: StreamServer
++  requests: seq[(byte, string)]
++  status: byte
++  selfHost: string
++  peers: seq[string]
++  unreachable: seq[string]
++  forwardTo: Opt[TransportAddress] ## Where a CONNECT goes, instead of the echo.
++  silent: bool ## Accepts connections and never answers.
++
++proc pipe(source, sink: StreamTransport) {.async: (raises: []).} =
++  var buffer: array[4096, byte]
++  try:
++    while true:
++      let count = await source.readOnce(addr buffer[0], buffer.len)
++      if count == 0:
++        break
++      discard await sink.write(@(buffer.toOpenArray(0, count - 1)))
++  except CatchableError:
++    discard
++  await noCancel sink.closeWait()
++
++proc serve(bridge: FakeBridge, client: StreamTransport) {.async: (raises: []).} =
++  try:
++    discard await client.read(3)
++    if bridge.silent:
++      # Until the client gives up.
++      discard await client.read()
++      await noCancel client.closeWait()
++      return
++    discard await client.write(@[5'u8, 0])
++    let header = await client.read(5)
++    let host = string.fromBytes(await client.read(int(header[4])))
++    discard await client.read(2)
++    bridge.requests.add((header[1], host))
++    if header[1] == 0xf0'u8 and host.endsWith("peers.rns"):
++      let next = bridge.peers.find(host.replace(".peers.rns", "")) + 1
++      if next < bridge.peers.len:
++        let peer = bridge.peers[next] & ".rns"
++        discard await client.write(
++          @[5'u8, 0, 0, 3, byte(peer.len)] & peer.toBytes & @[0'u8, 0]
++        )
++      else:
++        discard await client.write(@[5'u8, 4, 0, 1, 0, 0, 0, 0, 0, 0])
++    elif host.replace(".rns", "") in bridge.unreachable:
++      discard await client.write(@[5'u8, 4, 0, 1, 0, 0, 0, 0, 0, 0])
++    elif header[1] == 0xf0'u8:
++      discard await client.write(
++        @[5'u8, bridge.status, 0, 3, byte(bridge.selfHost.len)] & bridge.selfHost.toBytes &
++          @[0'u8, 0]
++      )
++    else:
++      discard await client.write(@[5'u8, bridge.status, 0, 1, 0, 0, 0, 0, 0, 0])
++      if bridge.forwardTo.isSome:
++        let target = await connect(bridge.forwardTo.get)
++        await allFutures(pipe(client, target), pipe(target, client))
++      elif bridge.status == 0:
++        let data = await client.read(4)
++        discard await client.write(data)
++  except CatchableError:
++    discard
++  await noCancel client.closeWait()
++
++proc start(T: type FakeBridge): FakeBridge =
++  let bridge = FakeBridge(selfHost: OwnHash & ".rns")
++  proc onClient(server: StreamServer, client: StreamTransport) {.async: (raises: []).} =
++    await bridge.serve(client)
++
++  bridge.server = createStreamServer(initTAddress("127.0.0.1:0"), onClient)
++  bridge.server.start()
++  bridge
++
++proc close(bridge: FakeBridge) {.async.} =
++  # A running server ignores `closeWait`.
++  bridge.server.stop()
++  await bridge.server.closeWait()
++
++suite "Reticulum addresses":
++  test "round trip through text and bytes":
++    let ma = MultiAddress.init("/rns/" & OwnHash).tryGet()
++    check:
++      $ma == "/rns/" & OwnHash
++      MultiAddress.init(ma.data.buffer).tryGet() == ma
++      ma.isRnsAddress
++
++  test "malformed destinations are rejected":
++    for bad in [OwnHash[0 ..^ 2], OwnHash & "00", OwnHash.toUpperAscii, "zz".repeat(16)]:
++      check MultiAddress.init("/rns/" & bad).isErr
++
++  test "only a bare destination counts as a Reticulum address":
++    for other in ["/ip4/1.2.3.4/tcp/1", "/dns4/example.com/tcp/1"]:
++      check:
++        not MultiAddress.init(other).tryGet().isRnsAddress
++        not MultiAddress.init(other & "/rns/" & OwnHash).tryGet().isRnsAddress
++
++asyncchecksuite "Reticulum transport":
++  var
++    bridge: FakeBridge
++    rns: RnsTransport
++
++  setup:
++    bridge = FakeBridge.start()
++    rns = RnsTransport.new(bridge.server.localAddress, Port(0), Upgrade())
++
++  teardown:
++    if rns.running:
++      await rns.stop()
++    await bridge.close()
++
++  test "announces the bridge's destination and no IP address":
++    await rns.start(@[unspecifiedRnsAddress()])
++    check:
++      rns.addrs == @[MultiAddress.init("/rns/" & OwnHash).tryGet()]
++      bridge.requests == @[(0xf0'u8, "self.rns")]
++
++  test "start fails when the bridge returns no usable destination":
++    for host in ["", "self.rns", "00".repeat(16) & ".rns", OwnHash]:
++      bridge.selfHost = host
++      expect transport.TransportError:
++        await rns.start(@[unspecifiedRnsAddress()])
++      check not rns.running
++
++  test "start fails when the bridge does not answer":
++    bridge.silent = true
++    let start = rns.start(@[unspecifiedRnsAddress()])
++    check await start.withTimeout(15.seconds)
++    check start.failed
++
++  test "start fails when the bridge is not running":
++    await bridge.close()
++    expect transport.TransportError:
++      await rns.start(@[unspecifiedRnsAddress()])
++
++  test "dials a destination by name and carries bytes":
++    await rns.start(@[unspecifiedRnsAddress()])
++    let conn = await rns.dial(MultiAddress.init("/rns/" & PeerHash).tryGet())
++    await conn.write("ping".toBytes)
++    var answer: array[4, byte]
++    await conn.readExactly(addr answer[0], answer.len)
++    check:
++      answer == "ping".toBytes
++      conn.observedAddr.isNone
++      bridge.requests[^1] == (1'u8, PeerHash & ".rns")
++    await conn.close()
++
++  test "a refused dial raises":
++    await rns.start(@[unspecifiedRnsAddress()])
++    bridge.status = 4
++    expect TransportDialError:
++      discard await rns.dial(MultiAddress.init("/rns/" & PeerHash).tryGet())
++
++  test "never handles or dials IP addresses":
++    let ip = MultiAddress
++      .init("/ip4/127.0.0.1/tcp/" & $bridge.server.localAddress.port)
++      .tryGet()
++    check not rns.handles(ip)
++    await rns.start(@[unspecifiedRnsAddress()])
++    for address in [ip, unspecifiedRnsAddress()]:
++      expect TransportDialError:
++        discard await rns.dial(address)
++    check bridge.requests.len == 1
++
++  test "lists the destinations that the bridge knows":
++    check (await knownRnsPeers(bridge.server.localAddress)).tryGet().len == 0
++
++    bridge.peers = @[OwnHash, PeerHash]
++    check (await knownRnsPeers(bridge.server.localAddress)).tryGet() ==
++      bridge.peers.mapIt(MultiAddress.init("/rns/" & it).tryGet())
++
++    bridge.peers = @["not a hash"]
++    check (await knownRnsPeers(bridge.server.localAddress)).isErr
++
++    await bridge.close()
++    check (await knownRnsPeers(bridge.server.localAddress)).isErr
++
++  test "connects to a peer that announced itself":
++    proc newSwitch(bridge: FakeBridge, port: Port): Switch =
++      SwitchBuilder
++        .new()
++        .withRng(libp2p.newRng())
++        .withAddresses(@[unspecifiedRnsAddress()])
++        .withAddressPolicy(isRnsAddress)
++        .withNoise()
++        .withYamux()
++        .withTransport(
++          proc(config: TransportConfig): Transport =
++            RnsTransport.new(bridge.server.localAddress, port, config.upgr)
++        )
++        .build()
++
++    let
++      portServer = createStreamServer(initTAddress("127.0.0.1:0"))
++      listenPort = portServer.localAddress.port
++      peerBridge = FakeBridge.start()
++    await portServer.closeWait()
++    peerBridge.selfHost = PeerHash & ".rns"
++    let
++      dialer = newSwitch(bridge, Port(0))
++      peer = newSwitch(peerBridge, listenPort)
++    await dialer.start()
++    await peer.start()
++
++    # Nobody answers at the first destination.
++    bridge.peers = @["0".repeat(31) & "1", PeerHash]
++    bridge.unreachable = @[bridge.peers[0]]
++    bridge.forwardTo = Opt.some(initTAddress("127.0.0.1", listenPort))
++    var found: seq[(PeerId, MultiAddress)]
++    let discovery = RnsDiscovery.new(
++      dialer,
++      bridge.server.localAddress,
++      onPeer = proc(peerId: PeerId, address: MultiAddress) =
++        found.add((peerId, address)),
++      interval = 100.milliseconds,
++    )
++    discovery.start()
++    check eventually found.len > 0
++
++    # A failed dial is not repeated at once, and a connected peer is not dialed again.
++    await sleepAsync(500.milliseconds)
++    await discovery.stop()
++    check found ==
++      @[(peer.peerInfo.peerId, MultiAddress.init("/rns/" & PeerHash).tryGet())]
++    for host in bridge.peers:
++      check bridge.requests.countIt(it == (1'u8, host & ".rns")) == 1
++
++    await allFutures(dialer.stop(), peer.stop())
++    await peerBridge.close()

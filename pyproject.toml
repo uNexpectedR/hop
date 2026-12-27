@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hop-rns"
+dynamic = ["version"]
+description = "Carries the libp2p connections of a Logos module over Reticulum"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["rns==1.6.2", "cryptography"]
+
+[project.scripts]
+hop = "hop.__main__:main"
+
+[tool.setuptools]
+packages = ["hop"]
+
+[tool.setuptools.dynamic]
+version = {attr = "hop.__version__"}

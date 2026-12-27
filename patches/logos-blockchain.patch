@@ -1,0 +1,2916 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index c3b406b..3741649 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -17,6 +17,41 @@ version = "2.0.1"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "320119579fcad9c21884f5c4861d16174d0e06250625266f50fe6898340abefa"
+ 
++[[package]]
++name = "aead"
++version = "0.6.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "1973cfbc1a2daf9cf550e74e1f088c28e7f7d8c1e1418fb6c9dc5184b7e84c99"
++dependencies = [
++ "crypto-common 0.2.2",
++ "inout",
++]
++
++[[package]]
++name = "aes"
++version = "0.9.4"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "fc0fc36d7440d015b45468ba08a21e80e056ebbd014c611c6298bb7503e04bd1"
++dependencies = [
++ "cipher",
++ "cpubits",
++ "cpufeatures 0.3.1",
++]
++
++[[package]]
++name = "aes-gcm"
++version = "0.11.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "7f2b8006a0c83f52b62ba44a97b58bf76fe2f70a329e588f67f89691d93d498f"
++dependencies = [
++ "aead",
++ "aes",
++ "cipher",
++ "ctr",
++ "ctutils",
++ "ghash",
++]
++
+ [[package]]
+ name = "ahash"
+ version = "0.8.15"
+@@ -1078,10 +1113,23 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "65c35e4b699c7e15ccbe7ee35c005e4fc0a278d22238a2857e6ce2dadeda1b06"
+ dependencies = [
+  "cfg-if",
++ "cipher",
+  "cpufeatures 0.3.1",
+  "rand_core 0.10.1",
+ ]
+ 
++[[package]]
++name = "chacha20poly1305"
++version = "0.11.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "9b89e1c441e926b9c82a8d023f6e1b7ae0adcfaa7d621814e4d60789bac751cb"
++dependencies = [
++ "aead",
++ "chacha20",
++ "cipher",
++ "poly1305",
++]
++
+ [[package]]
+ name = "chkstk_stub"
+ version = "0.1.0"
+@@ -1101,6 +1149,17 @@ dependencies = [
+  "serde",
+ ]
+ 
++[[package]]
++name = "cipher"
++version = "0.5.3"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "45b4c992923b8e9b6bbf40cbc26a6e531c07c128d8baf2ec9ff67fddbfaf88b5"
++dependencies = [
++ "block-buffer 0.12.1",
++ "crypto-common 0.2.2",
++ "inout",
++]
++
+ [[package]]
+ name = "clang-sys"
+ version = "1.9.1"
+@@ -1343,6 +1402,12 @@ version = "1.0.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "7f8f80099a98041a3d1622845c271458a2d73e688351bf3cb999266764b81d48"
+ 
++[[package]]
++name = "cpubits"
++version = "0.1.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "15b85f9c39137c3a891689859392b1bd49812121d0d61c9caf00d46ed5ce06ae"
++
+ [[package]]
+ name = "cpufeatures"
+ version = "0.2.17"
+@@ -1436,6 +1501,15 @@ dependencies = [
+  "rand_core 0.10.1",
+ ]
+ 
++[[package]]
++name = "ctr"
++version = "0.10.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "baaca1c4b237092596f64d571e9db6ce4109c4ef9742e27590f1709594461f21"
++dependencies = [
++ "cipher",
++]
++
+ [[package]]
+ name = "ctutils"
+ version = "0.4.8"
+@@ -2265,9 +2339,11 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "899def5c37c4fd7b2664648c28120ecec138e4d395b459e5ca34f9cce2dd77fd"
+ dependencies = [
+  "cfg-if",
++ "js-sys",
+  "libc",
+  "r-efi 5.3.0",
+  "wasip2",
++ "wasm-bindgen",
+ ]
+ 
+ [[package]]
+@@ -2284,6 +2360,15 @@ dependencies = [
+  "wasm-bindgen",
+ ]
+ 
++[[package]]
++name = "ghash"
++version = "0.6.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "2eecf2d5dc9b66b732b97707a0210906b1d30523eb773193ab777c0c84b3e8d5"
++dependencies = [
++ "polyval",
++]
++
+ [[package]]
+ name = "gherkin"
+ version = "0.16.0"
+@@ -3006,6 +3091,15 @@ version = "1.1.1"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "a257582fdcde896fd96463bf2d40eefea0580021c0712a0e2b028b60b47a837a"
+ 
++[[package]]
++name = "inout"
++version = "0.2.6"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "3a580c13f0ffc335ef42dd3f6b1a41b726051c5e1656d9a3aa6fddb3c5dfbbf9"
++dependencies = [
++ "hybrid-array",
++]
++
+ [[package]]
+ name = "inventory"
+ version = "0.3.25"
+@@ -3472,6 +3566,7 @@ dependencies = [
+  "libp2p-kad",
+  "libp2p-mdns",
+  "libp2p-metrics",
++ "libp2p-noise",
+  "libp2p-plaintext",
+  "libp2p-quic",
+  "libp2p-swarm",
+@@ -3706,6 +3801,30 @@ dependencies = [
+  "web-time",
+ ]
+ 
++[[package]]
++name = "libp2p-noise"
++version = "0.47.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "7895a7bf90479291bff16ffddca81f539fc59d62c17b3cce17620cf75abaa6fd"
++dependencies = [
++ "asynchronous-codec",
++ "bytes",
++ "futures",
++ "getrandom 0.3.4",
++ "libp2p-core",
++ "libp2p-identity",
++ "multiaddr",
++ "multihash",
++ "prost 0.14.6",
++ "rand 0.10.4",
++ "snow",
++ "static_assertions",
++ "thiserror 2.0.21",
++ "tracing",
++ "x25519-dalek",
++ "zeroize",
++]
++
+ [[package]]
+ name = "libp2p-plaintext"
+ version = "0.44.0"
+@@ -4868,6 +4987,7 @@ dependencies = [
+  "serde",
+  "thiserror 2.0.21",
+  "tokio",
++ "tokio-util",
+  "tracing",
+  "tracing-subscriber",
+  "zerocopy",
+@@ -5131,6 +5251,7 @@ dependencies = [
+  "logos-blockchain-groth16",
+  "logos-blockchain-key-management-system-keys",
+  "logos-blockchain-ledger",
++ "logos-blockchain-libp2p",
+  "logos-blockchain-log-targets",
+  "logos-blockchain-services-utils",
+  "logos-blockchain-tracing",
+@@ -6575,6 +6696,27 @@ dependencies = [
+  "windows-sys 0.61.2",
+ ]
+ 
++[[package]]
++name = "poly1305"
++version = "0.9.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "6e2d0073b297041425c7c3df6eb4792d598a15323fe63346852b092eca02904c"
++dependencies = [
++ "cpufeatures 0.3.1",
++ "universal-hash",
++]
++
++[[package]]
++name = "polyval"
++version = "0.7.3"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "f0fa31d631f2b2cb2a544d0aa321ce847a94764d701ca2becc411138b93d49cd"
++dependencies = [
++ "cpubits",
++ "cpufeatures 0.3.1",
++ "universal-hash",
++]
++
+ [[package]]
+ name = "portable-atomic"
+ version = "1.15.0"
+@@ -7987,6 +8129,23 @@ version = "1.1.2"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "199905e6153d6405f9728fe44daace35f8f837bbf830bb6e85fbd5828709a886"
+ 
++[[package]]
++name = "snow"
++version = "0.10.3"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "9cdc2f454d9ede9afabf52b058a4b871c856df58efb1ffa8ea1e67e32c40c42f"
++dependencies = [
++ "aes-gcm",
++ "blake2 0.11.0",
++ "chacha20poly1305",
++ "curve25519-dalek",
++ "getrandom 0.4.3",
++ "ring",
++ "rustc_version",
++ "sha2 0.11.3",
++ "subtle",
++]
++
+ [[package]]
+ name = "sntpc"
+ version = "0.11.0"
+@@ -8700,6 +8859,7 @@ checksum = "e464cf451ba96ebfc6f9b6542f17ee8b8956e33f1e40d9690624e59d7a7f8a4b"
+ dependencies = [
+  "bytes",
+  "futures-core",
++ "futures-io",
+  "futures-sink",
+  "libc",
+  "pin-project-lite",
+@@ -9152,6 +9312,16 @@ version = "0.2.6"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "ebc1c04c71510c7f702b52b7c350734c9ff1295c464a03335b00bb84fc54f853"
+ 
++[[package]]
++name = "universal-hash"
++version = "0.6.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "f4987bdc12753382e0bec4a65c50738ffaabc998b9cdd1f952fb5f39b0048a96"
++dependencies = [
++ "crypto-common 0.2.2",
++ "ctutils",
++]
++
+ [[package]]
+ name = "unsafe-libyaml"
+ version = "0.2.11"
+diff --git a/README.md b/README.md
+index 32707a7..2cfe7c1 100644
+--- a/README.md
++++ b/README.md
+@@ -186,6 +186,41 @@ Visit our [GitHub releases page][github-releases-page] to get instructions on ho
+ 
+ You can visit the [Devnet dashboard][devnet-dashboard] to get more info about the current devnet deployment.
+ 
++### Run over Reticulum
++
++A node can reach its peers over [Reticulum](https://reticulum.network) only, without announcing, storing or dialing
++any IP address. It then needs two `hop` processes on the same host, one for the main network and one for
++Blend, each with its own `--state-dir`:
++
++```bash
++hop --state-dir bridge-network --service blockchain --socks 127.0.0.1:4250 --forward 127.0.0.1:3000 ...
++hop --state-dir bridge-blend --service blend --socks 127.0.0.1:4251 --forward 127.0.0.1:3400 ...
++```
++
++In the user config:
++
++```yaml
++rns:
++  network: {socks_proxy: 127.0.0.1:4250, forward_port: 3000}
++  blend: {socks_proxy: 127.0.0.1:4251, forward_port: 3400}
++network:
++  backend:
++    initial_peers: [/dns/<32 hex digits>.rns/p2p/<peer id>]
++```
++
++The node also connects to nodes of the same chain whose Reticulum announces its network bridge has heard, so
++`initial_peers` can be left out. It looks for them every 10 seconds until it has 6 peers, and leaves the rest to the
++peer discovery it uses on IP. A newcomer is heard at once, but may hear a node that was there before only at that node's
++next announce, up to 30 minutes later. `discovery: false` under `rns` turns this off; the announces of the bridges stay
++visible to the whole Reticulum network. Announced nodes are not trusted: the initial block download only asks the peers
++in `cryptarchia.network.bootstrap.ibd.peers`, which need no address here. Without any, a node catches up by
++asking connected peers for their tip, and validates every block as usual.
++
++A bridge prints the `.rns` name of its destination when it starts. The host and port settings of both swarms, and NAT
++traversal, have no effect in this mode. Blend core nodes have to declare the destination of their Blend bridge, which
++`participate` does, and nodes on IP and nodes on Reticulum cannot reach each other. The time service still asks the
++NTP server in `time.backend.server` over IP.
++
+ ### Generating Documentation
+ 
+ ```bash
+diff --git a/core/src/sdp/mod.rs b/core/src/sdp/mod.rs
+index 198152e..fd26e79 100644
+--- a/core/src/sdp/mod.rs
++++ b/core/src/sdp/mod.rs
+@@ -942,6 +942,17 @@ mod tests {
+         assert_eq!(result.into_inner(), addr);
+     }
+ 
++    #[test]
++    fn a_reticulum_destination_is_a_valid_locator_in_a_declaration() {
++        let locator: Locator = "/dns/0123456789abcdef0123456789abcdef.rns".parse().unwrap();
++        let declaration = DeclarationMessage {
++            locators: locator.into(),
++            ..SDP_DECLARE.clone()
++        };
++        let wire = declaration.encode_to_vec();
++        assert_eq!(DeclarationMessage::decode_all(&wire).unwrap(), declaration);
++    }
++
+     #[test]
+     fn locators_array_serde_equivalence() {
+         let locator: Locator = "/ip4/127.0.0.1/udp/3001/quic-v1".parse().unwrap();
+diff --git a/libp2p/Cargo.toml b/libp2p/Cargo.toml
+index f8d0e2d..7538474 100644
+--- a/libp2p/Cargo.toml
++++ b/libp2p/Cargo.toml
+@@ -32,9 +32,11 @@ libp2p = { features = [
+   "identify",
+   "kad",
+   "macros",
++  "noise",
+   "quic",
+   "serde",
+   "tokio",
++  "yamux",
+ ], workspace = true }
+ multiaddr = { workspace = true }
+ natpmp = { features = ["tokio"], workspace = true }
+@@ -42,7 +44,8 @@ netdev = { features = ["gateway"], workspace = true }
+ rand = { features = ["thread_rng"], workspace = true }
+ serde = { features = ["derive"], workspace = true }
+ thiserror = { workspace = true }
+-tokio = { features = ["macros", "test-util", "time"], workspace = true }
++tokio = { features = ["io-util", "macros", "net", "test-util", "time"], workspace = true }
++tokio-util = { features = ["compat"], workspace = true }
+ tracing = { workspace = true }
+ zerocopy = { features = ["derive"], workspace = true }
+ 
+diff --git a/libp2p/src/behaviour/kademlia/swarm_ext.rs b/libp2p/src/behaviour/kademlia/swarm_ext.rs
+index 3faeaad..e00d0cf 100644
+--- a/libp2p/src/behaviour/kademlia/swarm_ext.rs
++++ b/libp2p/src/behaviour/kademlia/swarm_ext.rs
+@@ -1,12 +1,15 @@
+ use std::collections::HashMap;
+ 
++use lb_log_targets::libp2p as lb_log_targets_libp2p;
+ use libp2p::{
+     Multiaddr, PeerId, StreamProtocol,
+     kad::{PeerInfo, QueryId},
+ };
+ use rand::SeedableRng;
+ 
+-use crate::Swarm;
++use crate::{Swarm, rns::is_rns_address};
++
++const LOG_TARGET: &str = lb_log_targets_libp2p::behaviour::KADEMLIA;
+ 
+ impl<Rng: rand::Rng + SeedableRng + Send + 'static> Swarm<Rng> {
+     pub fn get_closest_peers(&mut self, peer_id: PeerId) -> QueryId {
+@@ -20,6 +23,13 @@ impl<Rng: rand::Rng + SeedableRng + Send + 'static> Swarm<Rng> {
+     }
+ 
+     pub fn kademlia_add_address(&mut self, peer_id: PeerId, addr: &Multiaddr) {
++        if self.rns_only && !is_rns_address(addr) {
++            tracing::debug!(
++                target: LOG_TARGET,
++                "Not adding address {addr} of peer {peer_id}, which is not a Reticulum one"
++            );
++            return;
++        }
+         self.swarm
+             .behaviour_mut()
+             .kademlia_add_address(peer_id, addr);
+diff --git a/libp2p/src/behaviour/mod.rs b/libp2p/src/behaviour/mod.rs
+index fa213df..973eb3f 100644
+--- a/libp2p/src/behaviour/mod.rs
++++ b/libp2p/src/behaviour/mod.rs
+@@ -43,7 +43,10 @@ pub(crate) struct BehaviourConfig {
+     reason = "The `NetworkBehaviour` derive forwards the `Infallible` handler events of `chain_sync` and of the connection limits. Remove when updating to a version that fixes this."
+ )]
+ mod composed {
+-    use libp2p::{autonat, connection_limits, identify, kad, swarm::NetworkBehaviour};
++    use libp2p::{
++        autonat, connection_limits, identify, kad,
++        swarm::{NetworkBehaviour, behaviour::toggle::Toggle},
++    };
+     use rand::SeedableRng;
+ 
+     use super::{ip_limits, nat};
+@@ -61,7 +64,7 @@ mod composed {
+         pub(crate) identify: identify::Behaviour,
+         pub(crate) chain_sync: lb_cryptarchia_sync::Behaviour,
+         // The spec makes it mandatory to run an autonat server for a public node.
+-        pub(crate) autonat_server: autonat::v2::server::Behaviour<Rng>,
++        pub(crate) autonat_server: Toggle<autonat::v2::server::Behaviour<Rng>>,
+         pub(crate) nat: nat::Behaviour<Rng>,
+     }
+ }
+@@ -114,7 +117,9 @@ impl<Rng: rand::Rng + SeedableRng + Send + 'static> Behaviour<Rng> {
+             kademlia_config.to_libp2p_config(kad_protocol_name),
+         );
+ 
+-        let autonat_server = autonat::v2::server::Behaviour::new(rng.fork());
++        let autonat_server = (!matches!(nat_config, NatSettings::Disabled))
++            .then(|| autonat::v2::server::Behaviour::new(rng.fork()))
++            .into();
+         let nat = nat::Behaviour::new(rng, &nat_config);
+ 
+         let chain_sync = lb_cryptarchia_sync::Behaviour::new(
+diff --git a/libp2p/src/behaviour/nat/mod.rs b/libp2p/src/behaviour/nat/mod.rs
+index 395a511..bc8ce47 100644
+--- a/libp2p/src/behaviour/nat/mod.rs
++++ b/libp2p/src/behaviour/nat/mod.rs
+@@ -48,6 +48,10 @@ impl<Rng: rand::Rng + 'static> Behaviour<Rng> {
+                     traversal_settings,
+                 ))),
+             },
++            NatSettings::Disabled => Self {
++                static_listen_addr: None,
++                inner_behaviour: Toggle::from(None),
++            },
+         }
+     }
+ }
+diff --git a/libp2p/src/config/mod.rs b/libp2p/src/config/mod.rs
+index 76c505d..d0e185f 100644
+--- a/libp2p/src/config/mod.rs
++++ b/libp2p/src/config/mod.rs
+@@ -8,7 +8,7 @@ pub use nat::{
+     gateway::Settings as GatewaySettings, mapping::Settings as NatMappingSettings,
+ };
+ 
+-use crate::protocol_name::StreamProtocol;
++use crate::{protocol_name::StreamProtocol, rns};
+ 
+ mod connection_limits;
+ mod identify;
+@@ -44,6 +44,10 @@ pub struct SwarmConfig {
+ 
+     /// Connection limits config
+     pub connection_limits_config: connection_limits::Settings,
++
++    /// The Reticulum bridge that carries every connection, in place of QUIC.
++    /// `host`, `port` and `nat_config` have no effect with it.
++    pub rns: Option<rns::Settings>,
+ }
+ 
+ pub mod secret_key_serde {
+diff --git a/libp2p/src/config/nat/mod.rs b/libp2p/src/config/nat/mod.rs
+index bb9c0ef..ca6e034 100644
+--- a/libp2p/src/config/nat/mod.rs
++++ b/libp2p/src/config/nat/mod.rs
+@@ -18,6 +18,9 @@ pub enum Settings {
+         /// The fixed external address to use (NAT traversal disabled)
+         external_address: libp2p::Multiaddr,
+     },
++    /// No NAT traversal, and no help to other nodes with theirs: the address
++    /// the node listens on is its external address
++    Disabled,
+ }
+ 
+ impl Default for Settings {
+diff --git a/libp2p/src/lib.rs b/libp2p/src/lib.rs
+index 7d629d4..85467ec 100644
+--- a/libp2p/src/lib.rs
++++ b/libp2p/src/lib.rs
+@@ -2,6 +2,7 @@ pub mod behaviour;
+ pub mod config;
+ pub mod dial_error_ext;
+ pub mod protocol_name;
++pub mod rns;
+ mod swarm;
+ 
+ pub use config::{
+diff --git a/libp2p/src/rns.rs b/libp2p/src/rns.rs
+new file mode 100644
+index 0000000..a5cdb60
+--- /dev/null
++++ b/libp2p/src/rns.rs
+@@ -0,0 +1,794 @@
++//! Connections over [Reticulum](https://reticulum.network), through a local
++//! Hop bridge.
++//!
++//! The bridge offers a SOCKS5 port, through which this node opens streams to
++//! other destinations, and connects each inbound stream to a loopback port of
++//! this node. A destination is named by the address `/dns/<32 hex digits>.rns`.
++//! No other address can be dialed, so nothing falls back to IP.
++
++use std::{
++    io,
++    net::{Ipv4Addr, SocketAddr},
++    num::NonZeroU16,
++    pin::Pin,
++    task::{Context, Poll},
++    time::Duration,
++};
++
++use futures::{
++    FutureExt as _, StreamExt as _,
++    future::{BoxFuture, Ready, ready},
++    stream::{self, BoxStream},
++};
++use lb_log_targets::libp2p as lb_log_targets_libp2p;
++use libp2p::{
++    Multiaddr, Swarm, Transport as _,
++    core::{
++        muxing::StreamMuxerBox,
++        transport::{
++            DialOpts, ListenerId, TransportError, TransportEvent, timeout::TransportTimeout,
++        },
++        upgrade::Version,
++    },
++    identity::Keypair,
++    noise,
++    swarm::{self, NetworkBehaviour},
++    yamux,
++};
++use multiaddr::Protocol;
++use serde::{Deserialize, Serialize};
++use tokio::{
++    io::{AsyncReadExt as _, AsyncWriteExt as _},
++    net::{TcpListener, TcpStream},
++    time::{sleep, timeout},
++};
++use tokio_util::compat::{Compat, TokioAsyncReadCompatExt as _};
++
++const LOG_TARGET: &str = lb_log_targets_libp2p::ROOT;
++
++const HOST_SUFFIX: &str = ".rns";
++const DESTINATION_HEX_LEN: usize = 32;
++/// The name under which a bridge returns its own destination.
++const SELF_HOST: &str = "self.rns";
++/// The name under which a bridge returns the first of the destinations whose
++/// announces it has heard. With a destination before it, it names the next one.
++const PEERS_HOST: &str = "peers.rns";
++/// How many destinations to ask a bridge for. It keeps no more than that.
++const MAX_KNOWN_PEERS: usize = 1024;
++/// The remote address of inbound connections, as Reticulum does not name the
++/// caller.
++const UNKNOWN_HOST: &str = "unknown.rns";
++
++const SOCKS_VERSION: u8 = 5;
++const SOCKS_NO_AUTH: u8 = 0;
++const SOCKS_CONNECT: u8 = 1;
++/// As in Tor's SOCKS extensions.
++const SOCKS_RESOLVE: u8 = 0xf0;
++const SOCKS_IPV4: u8 = 1;
++const SOCKS_DOMAIN: u8 = 3;
++const SOCKS_SUCCEEDED: u8 = 0;
++const SOCKS_HOST_UNREACHABLE: u8 = 4;
++
++/// Per connection. Each may hold 256 KiB that the node has not read, so this
++/// bounds what a peer can make it store.
++const MAX_STREAMS: usize = 128;
++
++/// How long a connection may take to be established and upgraded. The bridge
++/// itself spends up to a minute looking for a path to the destination.
++const CONNECTION_TIMEOUT: Duration = Duration::from_secs(90);
++/// How long the bridge may take to name its own destination or a known peer. It
++/// answers without asking the network.
++const QUERY_TIMEOUT: Duration = Duration::from_secs(10);
++const BRIDGE_RETRY_DELAY: Duration = Duration::from_secs(5);
++const ACCEPT_RETRY_DELAY: Duration = Duration::from_millis(100);
++
++/// The bridge of one swarm. Inbound streams carry no hint of the swarm they are
++/// for, so every listening swarm needs a bridge of its own.
++#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
++pub struct Settings {
++    /// The SOCKS5 address of the bridge, its `--socks` option.
++    pub socks_proxy: SocketAddr,
++    /// The port on 127.0.0.1 this node accepts inbound streams on, which the
++    /// bridge's `--forward` option names.
++    pub forward_port: NonZeroU16,
++}
++
++fn dns_address(host: &str) -> Multiaddr {
++    Multiaddr::empty().with(Protocol::Dns(host.into()))
++}
++
++/// The address to listen on. The listener reports the bridge's destination in
++/// its place.
++#[must_use]
++pub fn listen_address() -> Multiaddr {
++    dns_address(SELF_HOST)
++}
++
++/// The host in `address`, if it is `/dns/<32 lowercase hex digits>.rns` with or
++/// without a peer id.
++fn destination_host(address: &Multiaddr) -> Option<String> {
++    let mut protocols = address.iter();
++    let Some(Protocol::Dns(host)) = protocols.next() else {
++        return None;
++    };
++    let destination = host.strip_suffix(HOST_SUFFIX)?;
++    let is_destination = destination.len() == DESTINATION_HEX_LEN
++        && destination
++            .bytes()
++            .all(|byte| matches!(byte, b'0'..=b'9' | b'a'..=b'f'));
++    let is_complete = matches!(
++        (protocols.next(), protocols.next()),
++        (None | Some(Protocol::P2p(_)), None)
++    );
++    (is_destination && is_complete).then(|| host.into_owned())
++}
++
++/// The part of `address` that names a Reticulum destination, without a peer id.
++#[must_use]
++pub fn destination(address: &Multiaddr) -> Option<Multiaddr> {
++    destination_host(address).map(|host| dns_address(&host))
++}
++
++/// Whether `address` names a Reticulum destination.
++#[must_use]
++pub fn is_rns_address(address: &Multiaddr) -> bool {
++    destination_host(address).is_some()
++}
++
++fn invalid_reply(message: &str) -> io::Error {
++    io::Error::new(io::ErrorKind::InvalidData, message)
++}
++
++/// Sends one SOCKS5 request to the bridge. Returns the connection, and the
++/// domain name in the reply if it has one.
++async fn request(
++    socks_proxy: SocketAddr,
++    command: u8,
++    host: &str,
++) -> io::Result<(TcpStream, Option<String>)> {
++    let mut stream = TcpStream::connect(socks_proxy).await?;
++    stream.set_nodelay(true)?;
++
++    stream.write_all(&[SOCKS_VERSION, 1, SOCKS_NO_AUTH]).await?;
++    let mut method = [0; 2];
++    stream.read_exact(&mut method).await?;
++    if method != [SOCKS_VERSION, SOCKS_NO_AUTH] {
++        return Err(invalid_reply("the bridge refused the SOCKS5 greeting"));
++    }
++
++    let host_len = u8::try_from(host.len()).map_err(io::Error::other)?;
++    let mut request = vec![SOCKS_VERSION, command, 0, SOCKS_DOMAIN, host_len];
++    request.extend_from_slice(host.as_bytes());
++    // The port, which has no meaning here.
++    request.extend([0, 0]);
++    stream.write_all(&request).await?;
++
++    let mut head = [0; 4];
++    stream.read_exact(&mut head).await?;
++    let [version, status, _, address_type] = head;
++    if version != SOCKS_VERSION {
++        return Err(invalid_reply("the bridge sent an invalid SOCKS5 reply"));
++    }
++    if status != SOCKS_SUCCEEDED {
++        let kind = if status == SOCKS_HOST_UNREACHABLE {
++            io::ErrorKind::HostUnreachable
++        } else {
++            io::ErrorKind::Other
++        };
++        return Err(io::Error::new(
++            kind,
++            format!("the bridge could not reach {host}: SOCKS5 status {status}"),
++        ));
++    }
++    let address_len = match address_type {
++        SOCKS_IPV4 => 4,
++        SOCKS_DOMAIN => usize::from(stream.read_u8().await?),
++        _ => return Err(invalid_reply("the bridge sent an unknown address type")),
++    };
++    let mut address = vec![0; address_len];
++    stream.read_exact(&mut address).await?;
++    let _port = stream.read_u16().await?;
++    let name = (address_type == SOCKS_DOMAIN)
++        .then(|| String::from_utf8(address))
++        .transpose()
++        .map_err(|_| invalid_reply("the bridge sent an invalid name"))?;
++    Ok((stream, name))
++}
++
++/// The answer of the bridge to a question about what it knows itself.
++async fn resolve(socks_proxy: SocketAddr, query: &str) -> io::Result<Multiaddr> {
++    let lookup = request(socks_proxy, SOCKS_RESOLVE, query);
++    let (_, name) = timeout(QUERY_TIMEOUT, lookup).await.map_err(|_| {
++        io::Error::new(io::ErrorKind::TimedOut, "the bridge did not answer in time")
++    })??;
++    name.map(|name| dns_address(&name))
++        .filter(is_rns_address)
++        .ok_or_else(|| invalid_reply("the bridge sent an invalid destination"))
++}
++
++/// The address of the destination of the bridge at `socks_proxy`.
++pub async fn own_address(socks_proxy: SocketAddr) -> io::Result<Multiaddr> {
++    resolve(socks_proxy, SELF_HOST).await
++}
++
++/// The addresses of the other bridges of the same service whose announces the
++/// bridge at `socks_proxy` has heard.
++pub async fn known_peers(socks_proxy: SocketAddr) -> io::Result<Vec<Multiaddr>> {
++    let mut peers = Vec::new();
++    let mut query = PEERS_HOST.to_owned();
++    while peers.len() < MAX_KNOWN_PEERS {
++        let peer = match resolve(socks_proxy, &query).await {
++            Ok(peer) => peer,
++            // Past the last one.
++            Err(e) if e.kind() == io::ErrorKind::HostUnreachable => break,
++            Err(e) => return Err(e),
++        };
++        let host = destination_host(&peer).expect("`resolve` returns destinations only");
++        query = format!("{}.{PEERS_HOST}", host.trim_end_matches(HOST_SUFFIX));
++        peers.push(peer);
++    }
++    Ok(peers)
++}
++
++/// [`own_address`], waiting for the bridge as long as it does not answer.
++async fn wait_for_own_address(socks_proxy: SocketAddr) -> Multiaddr {
++    loop {
++        match own_address(socks_proxy).await {
++            Ok(address) => {
++                tracing::info!(target: LOG_TARGET, "Listening on {address} through the Reticulum bridge at {socks_proxy}");
++                return address;
++            }
++            Err(e) => {
++                tracing::warn!(target: LOG_TARGET, "The Reticulum bridge at {socks_proxy} is not available: {e}");
++                sleep(BRIDGE_RETRY_DELAY).await;
++            }
++        }
++    }
++}
++
++type Connection = Compat<TcpStream>;
++type Event = TransportEvent<Ready<io::Result<Connection>>, io::Error>;
++
++struct Listener {
++    id: ListenerId,
++    socket: TcpListener,
++    socks_proxy: SocketAddr,
++    /// `None` until the bridge has told it.
++    own_address: Option<Multiaddr>,
++}
++
++impl Listener {
++    async fn next_event(&mut self) -> Event {
++        let listener_id = self.id;
++        let Some(local_addr) = &self.own_address else {
++            let listen_addr = wait_for_own_address(self.socks_proxy).await;
++            self.own_address = Some(listen_addr.clone());
++            return Event::NewAddress {
++                listener_id,
++                listen_addr,
++            };
++        };
++        let accepted = self.socket.accept().await.and_then(|(stream, _)| {
++            stream.set_nodelay(true)?;
++            Ok(stream)
++        });
++        match accepted {
++            Ok(stream) => Event::Incoming {
++                listener_id,
++                upgrade: ready(Ok(stream.compat())),
++                local_addr: local_addr.clone(),
++                send_back_addr: dns_address(UNKNOWN_HOST),
++            },
++            Err(error) => {
++                // It may fail again at once, for example without free file
++                // descriptors.
++                sleep(ACCEPT_RETRY_DELAY).await;
++                Event::ListenerError { listener_id, error }
++            }
++        }
++    }
++
++    fn into_events(self) -> BoxStream<'static, Event> {
++        stream::unfold(self, async |mut listener| {
++            Some((listener.next_event().await, listener))
++        })
++        .boxed()
++    }
++}
++
++/// The byte streams of a bridge, before any upgrade.
++struct Transport {
++    settings: Settings,
++    listener: Option<(ListenerId, BoxStream<'static, Event>)>,
++    /// Removed listeners whose end has not been reported yet.
++    closed: Vec<ListenerId>,
++}
++
++impl Transport {
++    const fn new(settings: Settings) -> Self {
++        Self {
++            settings,
++            listener: None,
++            closed: Vec::new(),
++        }
++    }
++
++    fn bind(&self) -> io::Result<TcpListener> {
++        let listener =
++            std::net::TcpListener::bind((Ipv4Addr::LOCALHOST, self.settings.forward_port.get()))?;
++        listener.set_nonblocking(true)?;
++        TcpListener::from_std(listener)
++    }
++}
++
++impl libp2p::Transport for Transport {
++    type Output = Connection;
++    type Error = io::Error;
++    type ListenerUpgrade = Ready<io::Result<Connection>>;
++    type Dial = BoxFuture<'static, io::Result<Connection>>;
++
++    /// Listens on [`listen_address`], once.
++    fn listen_on(
++        &mut self,
++        id: ListenerId,
++        addr: Multiaddr,
++    ) -> Result<(), TransportError<Self::Error>> {
++        if addr != listen_address() {
++            return Err(TransportError::MultiaddrNotSupported(addr));
++        }
++        if self.listener.is_some() {
++            return Err(TransportError::Other(io::ErrorKind::AddrInUse.into()));
++        }
++        let listener = Listener {
++            id,
++            socket: self.bind().map_err(TransportError::Other)?,
++            socks_proxy: self.settings.socks_proxy,
++            own_address: None,
++        };
++        self.listener = Some((id, listener.into_events()));
++        Ok(())
++    }
++
++    fn remove_listener(&mut self, id: ListenerId) -> bool {
++        let removed = self
++            .listener
++            .take_if(|(listener_id, _)| *listener_id == id)
++            .is_some();
++        if removed {
++            self.closed.push(id);
++        }
++        removed
++    }
++
++    fn dial(
++        &mut self,
++        addr: Multiaddr,
++        _: DialOpts,
++    ) -> Result<Self::Dial, TransportError<Self::Error>> {
++        let Some(host) = destination_host(&addr) else {
++            return Err(TransportError::MultiaddrNotSupported(addr));
++        };
++        let socks_proxy = self.settings.socks_proxy;
++        Ok(async move {
++            let (stream, _) = request(socks_proxy, SOCKS_CONNECT, &host).await?;
++            Ok(stream.compat())
++        }
++        .boxed())
++    }
++
++    fn poll(mut self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<Event> {
++        if let Some(listener_id) = self.closed.pop() {
++            return Poll::Ready(Event::ListenerClosed {
++                listener_id,
++                reason: Ok(()),
++            });
++        }
++        let Some((_, events)) = &mut self.listener else {
++            return Poll::Pending;
++        };
++        events
++            .poll_next_unpin(cx)
++            .map(|event| event.expect("a listener has no last event"))
++    }
++}
++
++/// Builds a swarm whose only transport is the bridge of `settings`.
++pub fn build_swarm<B: NetworkBehaviour>(
++    keypair: &Keypair,
++    settings: Settings,
++    behaviour: B,
++    idle_connection_timeout: Duration,
++) -> Result<Swarm<B>, noise::Error> {
++    let mut multiplexing = yamux::Config::default();
++    multiplexing.set_max_num_streams(MAX_STREAMS);
++    let transport = Transport::new(settings)
++        .upgrade(Version::V1Lazy)
++        .authenticate(noise::Config::new(keypair)?)
++        .multiplex(multiplexing)
++        .map(|(peer_id, muxer), _| (peer_id, StreamMuxerBox::new(muxer)));
++    Ok(Swarm::new(
++        TransportTimeout::new(transport, CONNECTION_TIMEOUT).boxed(),
++        behaviour,
++        keypair.public().to_peer_id(),
++        swarm::Config::with_tokio_executor().with_idle_connection_timeout(idle_connection_timeout),
++    ))
++}
++
++#[cfg(test)]
++mod tests {
++    use std::collections::HashMap;
++
++    use libp2p::{
++        PeerId,
++        core::ConnectedPoint,
++        identity::ed25519,
++        swarm::{DialError, SwarmEvent, dummy},
++    };
++    use rand::{SeedableRng as _, rngs::StdRng};
++    use tokio::io::copy_bidirectional;
++
++    use super::*;
++    use crate::{
++        ChainSyncSettings, ConnectionLimitsSettings, DialErrorExt as _, IdentifySettings,
++        KademliaSettings, NatSettings, SwarmConfig, protocol_name::StreamProtocol,
++    };
++
++    const TIMEOUT: Duration = Duration::from_secs(10);
++
++    fn host(byte: u8) -> String {
++        format!("{}{HOST_SUFFIX}", hex::encode([byte; 16]))
++    }
++
++    /// A bridge for the destination `own_byte`, which connects streams to the
++    /// loopback ports in `destinations`.
++    async fn spawn_bridge(own_byte: u8, destinations: HashMap<String, u16>) -> SocketAddr {
++        let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).await.unwrap();
++        let address = listener.local_addr().unwrap();
++        tokio::spawn(async move {
++            loop {
++                let (client, _) = listener.accept().await.unwrap();
++                tokio::spawn(serve(client, host(own_byte), destinations.clone()));
++            }
++        });
++        address
++    }
++
++    async fn serve(mut client: TcpStream, own_host: String, destinations: HashMap<String, u16>) {
++        let mut greeting = [0; 3];
++        client.read_exact(&mut greeting).await.unwrap();
++        assert_eq!(greeting, [5, 1, 0]);
++        client.write_all(&[5, 0]).await.unwrap();
++
++        let mut head = [0; 5];
++        client.read_exact(&mut head).await.unwrap();
++        let [5, command, 0, 3, len] = head else {
++            panic!("unexpected request {head:?}");
++        };
++        let mut name = vec![0; usize::from(len) + 2];
++        client.read_exact(&mut name).await.unwrap();
++        let name = String::from_utf8(name[..usize::from(len)].to_vec()).unwrap();
++
++        if command == 0xf0 {
++            let mut peers = destinations.keys().cloned().collect::<Vec<_>>();
++            peers.sort();
++            let answer = match name.split_once('.').unwrap() {
++                ("self", "rns") => Some(own_host),
++                ("peers", "rns") => peers.into_iter().next(),
++                (previous, "peers.rns") => peers
++                    .into_iter()
++                    .find(|peer| peer.trim_end_matches(".rns") > previous),
++                _ => panic!("unexpected query {name}"),
++            };
++            let Some(answer) = answer else {
++                let host_unreachable = [5, 4, 0, 1, 0, 0, 0, 0, 0, 0];
++                client.write_all(&host_unreachable).await.unwrap();
++                return;
++            };
++            let mut reply = vec![5, 0, 0, 3, u8::try_from(answer.len()).unwrap()];
++            reply.extend_from_slice(answer.as_bytes());
++            reply.extend([0, 0]);
++            client.write_all(&reply).await.unwrap();
++            return;
++        }
++        assert_eq!(command, 1);
++        let Some(port) = destinations.get(&name) else {
++            let host_unreachable = [5, 4, 0, 1, 0, 0, 0, 0, 0, 0];
++            client.write_all(&host_unreachable).await.unwrap();
++            return;
++        };
++        let mut target = TcpStream::connect((Ipv4Addr::LOCALHOST, *port))
++            .await
++            .unwrap();
++        let succeeded = [5, 0, 0, 1, 0, 0, 0, 0, 0, 0];
++        client.write_all(&succeeded).await.unwrap();
++        // Swarms close connections in any order.
++        drop(copy_bidirectional(&mut client, &mut target).await);
++    }
++
++    fn free_port() -> NonZeroU16 {
++        let listener = std::net::TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
++        listener.local_addr().unwrap().port().try_into().unwrap()
++    }
++
++    fn swarm(socks_proxy: SocketAddr, forward_port: NonZeroU16) -> Swarm<dummy::Behaviour> {
++        let settings = Settings {
++            socks_proxy,
++            forward_port,
++        };
++        build_swarm(
++            &Keypair::generate_ed25519(),
++            settings,
++            dummy::Behaviour,
++            TIMEOUT,
++        )
++        .unwrap()
++    }
++
++    async fn wait_for<B: NetworkBehaviour + Send, T>(
++        swarm: &mut Swarm<B>,
++        pick: impl Fn(SwarmEvent<B::ToSwarm>) -> Option<T> + Send + Sync,
++    ) -> T {
++        timeout(TIMEOUT, async {
++            loop {
++                if let Some(picked) = pick(swarm.select_next_some().await) {
++                    return picked;
++                }
++            }
++        })
++        .await
++        .expect("the event comes in time")
++    }
++
++    fn dial_error<E>(event: SwarmEvent<E>) -> Option<DialError> {
++        match event {
++            SwarmEvent::OutgoingConnectionError { error, .. } => Some(error),
++            _ => None,
++        }
++    }
++
++    #[test]
++    fn only_complete_destinations_are_rns_addresses() {
++        let destination = "0123456789abcdef".repeat(2);
++        let peer_id = PeerId::random();
++        for valid in [
++            format!("/dns/{destination}.rns"),
++            format!("/dns/{destination}.rns/p2p/{peer_id}"),
++        ] {
++            assert!(is_rns_address(&valid.parse().unwrap()), "{valid}");
++        }
++        for invalid in [
++            "/ip4/127.0.0.1/udp/3000/quic-v1".to_owned(),
++            "/ip6/::1/tcp/3000".to_owned(),
++            "/dns/example.com".to_owned(),
++            "/dns/self.rns".to_owned(),
++            "/dns/unknown.rns".to_owned(),
++            format!("/dns/{}.rns", "0".repeat(31)),
++            format!("/dns/0{destination}.rns"),
++            format!("/dns/{}.rns", destination.to_uppercase()),
++            format!("/dns/{}.rns", destination.replace('0', "g")),
++            format!("/dns/{destination}"),
++            format!("/dns/{destination}.rns.example.com"),
++            format!("/dns4/{destination}.rns"),
++            format!("/dns/{destination}.rns/udp/3000/quic-v1"),
++            format!("/dns/{destination}.rns/p2p/{peer_id}/p2p-circuit"),
++            format!("/p2p/{peer_id}"),
++        ] {
++            assert!(!is_rns_address(&invalid.parse().unwrap()), "{invalid}");
++        }
++        assert!(!is_rns_address(&Multiaddr::empty()));
++    }
++
++    #[tokio::test]
++    async fn swarms_connect_through_their_bridges() {
++        let port = free_port();
++        let mut listener = swarm(spawn_bridge(1, HashMap::new()).await, port);
++        let mut dialer = swarm(
++            spawn_bridge(2, HashMap::from([(host(1), port.get())])).await,
++            free_port(),
++        );
++        let (listener_id, dialer_id) = (*listener.local_peer_id(), *dialer.local_peer_id());
++
++        listener.listen_on(listen_address()).unwrap();
++        let address = wait_for(&mut listener, |event| match event {
++            SwarmEvent::NewListenAddr { address, .. } => Some(address),
++            _ => None,
++        })
++        .await;
++        assert_eq!(address, dns_address(&host(1)));
++
++        dialer
++            .dial(address.clone().with_p2p(listener_id).unwrap())
++            .unwrap();
++        let ((peer_at_listener, inbound), (peer_at_dialer, outbound)) = tokio::join!(
++            wait_for(&mut listener, established),
++            wait_for(&mut dialer, established)
++        );
++
++        assert_eq!((peer_at_listener, peer_at_dialer), (dialer_id, listener_id));
++        assert_eq!(
++            outbound.get_remote_address(),
++            &address.clone().with_p2p(listener_id).unwrap()
++        );
++        assert_eq!(
++            inbound,
++            ConnectedPoint::Listener {
++                local_addr: address,
++                send_back_addr: dns_address(UNKNOWN_HOST),
++            }
++        );
++    }
++
++    fn established<E>(event: SwarmEvent<E>) -> Option<(PeerId, ConnectedPoint)> {
++        match event {
++            SwarmEvent::ConnectionEstablished {
++                peer_id, endpoint, ..
++            } => Some((peer_id, endpoint)),
++            _ => None,
++        }
++    }
++
++    #[tokio::test]
++    async fn other_addresses_are_neither_dialed_nor_listened_on() {
++        let target = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).await.unwrap();
++        let port = target.local_addr().unwrap().port();
++        let mut swarm = swarm(spawn_bridge(1, HashMap::new()).await, free_port());
++        for address in [
++            format!("/ip4/127.0.0.1/tcp/{port}"),
++            format!("/ip4/127.0.0.1/udp/{port}/quic-v1"),
++            format!("/dns/localhost/tcp/{port}"),
++        ] {
++            let address: Multiaddr = address.parse().unwrap();
++            assert!(matches!(
++                swarm.listen_on(address.clone()),
++                Err(TransportError::MultiaddrNotSupported(_))
++            ));
++            swarm.dial(address.clone()).unwrap();
++            let error = wait_for(&mut swarm, dial_error).await;
++            let DialError::Transport(errors) = &error else {
++                panic!("unexpected error for {address}: {error}");
++            };
++            assert!(matches!(
++                errors[..],
++                [(_, TransportError::MultiaddrNotSupported(_))]
++            ));
++            assert!(!error.is_recoverable());
++        }
++        assert!(
++            timeout(Duration::from_millis(100), target.accept())
++                .await
++                .is_err()
++        );
++    }
++
++    #[tokio::test]
++    async fn a_bridge_names_the_peers_it_knows() {
++        let known = [2, 3, 5].map(host);
++        let destinations = known.iter().map(|host| (host.clone(), 1)).collect();
++        let peers = known_peers(spawn_bridge(1, destinations).await)
++            .await
++            .unwrap();
++        assert_eq!(peers, known.map(|host| dns_address(&host)));
++
++        let alone = spawn_bridge(1, HashMap::new()).await;
++        assert_eq!(known_peers(alone).await.unwrap(), []);
++    }
++
++    #[test]
++    fn a_destination_has_no_peer_id() {
++        let address = dns_address(&host(1));
++        let with_peer_id = address.clone().with_p2p(PeerId::random()).unwrap();
++        assert_eq!(destination(&with_peer_id), Some(address.clone()));
++        assert_eq!(destination(&address), Some(address));
++        assert_eq!(destination(&dns_address("example.com")), None);
++    }
++
++    #[tokio::test]
++    async fn a_silent_bridge_times_out() {
++        let bridge = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).await.unwrap();
++        let lookup = tokio::spawn(own_address(bridge.local_addr().unwrap()));
++        let _silent = bridge.accept().await.unwrap();
++        // From here on, time passes at once.
++        tokio::time::pause();
++        let error = lookup.await.unwrap().unwrap_err();
++        assert_eq!(error.kind(), io::ErrorKind::TimedOut);
++    }
++
++    #[tokio::test]
++    async fn an_unreachable_destination_can_be_retried() {
++        let mut swarm = swarm(spawn_bridge(1, HashMap::new()).await, free_port());
++        swarm.dial(dns_address(&host(9))).unwrap();
++        let error = wait_for(&mut swarm, dial_error).await;
++        assert!(error.is_recoverable());
++        assert!(error.to_string().contains(&host(9)), "{error}");
++    }
++
++    #[tokio::test]
++    async fn a_removed_listener_closes_and_frees_its_port() {
++        let port = free_port();
++        let mut swarm = swarm(spawn_bridge(1, HashMap::new()).await, port);
++        let id = swarm.listen_on(listen_address()).unwrap();
++        assert!(swarm.listen_on(listen_address()).is_err());
++        assert!(swarm.remove_listener(id));
++        wait_for(&mut swarm, |event| {
++            matches!(event, SwarmEvent::ListenerClosed { .. }).then_some(())
++        })
++        .await;
++        drop(
++            TcpListener::bind((Ipv4Addr::LOCALHOST, port.get()))
++                .await
++                .unwrap(),
++        );
++        swarm.listen_on(listen_address()).unwrap();
++    }
++
++    fn node_swarm(rns: Settings) -> crate::Swarm<StdRng> {
++        let external_address = "/ip4/192.0.2.1/udp/3000/quic-v1".parse().unwrap();
++        let config = SwarmConfig {
++            host: Ipv4Addr::UNSPECIFIED,
++            port: 3000,
++            node_key: ed25519::SecretKey::generate(),
++            gossipsub_config: libp2p::gossipsub::Config::default(),
++            kad_protocol_name: StreamProtocol::new("/test/kad"),
++            identify_protocol_name: StreamProtocol::new("/test/identify"),
++            kademlia_config: KademliaSettings::default(),
++            identify_config: IdentifySettings::default(),
++            chain_sync_config: ChainSyncSettings {
++                peer_response_timeout: TIMEOUT,
++                max_inbound_requests: 1.try_into().unwrap(),
++                inbound_download_stream_timeout: TIMEOUT,
++            },
++            // Has no effect.
++            nat_config: NatSettings::Static { external_address },
++            connection_limits_config: ConnectionLimitsSettings {
++                max_pending_incoming: 8.try_into().unwrap(),
++                max_established_incoming: 8.try_into().unwrap(),
++                max_established_per_peer: 8.try_into().unwrap(),
++                max_incoming_per_ip: 1.try_into().unwrap(),
++            },
++            rns: Some(rns),
++        };
++        crate::Swarm::build(
++            config,
++            StreamProtocol::new("/test/chainsync"),
++            1_024,
++            HashMap::new(),
++            StdRng::seed_from_u64(0),
++        )
++        .unwrap()
++    }
++
++    #[tokio::test]
++    async fn a_node_swarm_announces_and_keeps_only_rns_addresses() {
++        let settings = Settings {
++            socks_proxy: spawn_bridge(1, HashMap::new()).await,
++            forward_port: free_port(),
++        };
++        let mut swarm = node_swarm(settings);
++        let own_address = dns_address(&host(1));
++
++        let external = wait_for(&mut swarm.swarm, |event| match event {
++            SwarmEvent::ExternalAddrConfirmed { address } => Some(address),
++            _ => None,
++        })
++        .await;
++        assert_eq!(external, own_address);
++        assert_eq!(
++            swarm.swarm().listeners().collect::<Vec<_>>(),
++            [&own_address]
++        );
++        assert_eq!(
++            swarm.swarm().external_addresses().collect::<Vec<_>>(),
++            [&own_address]
++        );
++        assert!(!swarm.swarm().behaviour().autonat_server.is_enabled());
++
++        let peer = PeerId::random();
++        swarm.kademlia_add_address(peer, &"/ip4/192.0.2.2/udp/3000/quic-v1".parse().unwrap());
++        assert_eq!(swarm.kademlia_discovered_peers().len(), 0);
++        let peer_address = dns_address(&host(2)).with_p2p(peer).unwrap();
++        swarm.kademlia_add_address(peer, &peer_address);
++        let known = swarm.kademlia_discovered_peers();
++        assert_eq!(known.len(), 1);
++        assert_eq!(known[0].addrs, [peer_address]);
++    }
++}
+diff --git a/libp2p/src/swarm.rs b/libp2p/src/swarm.rs
+index f919e02..6491795 100644
+--- a/libp2p/src/swarm.rs
++++ b/libp2p/src/swarm.rs
+@@ -24,11 +24,11 @@ use libp2p::{
+ use multiaddr::multiaddr;
+ use rand::SeedableRng;
+ 
++use crate::{NatSettings, behaviour::BehaviourConfig, protocol_name::StreamProtocol, rns};
+ pub use crate::{
+     SwarmConfig,
+     behaviour::{Behaviour, BehaviourEvent},
+ };
+-use crate::{behaviour::BehaviourConfig, protocol_name::StreamProtocol};
+ 
+ /// How long to keep a connection alive once it is idling.
+ const IDLE_CONN_TIMEOUT: Duration = Duration::from_mins(5);
+@@ -39,6 +39,9 @@ const LOG_TARGET: &str = lb_log_targets_libp2p::ROOT;
+ pub struct Swarm<Rng: rand::Rng + SeedableRng + Send + 'static> {
+     // A core libp2p swarm
+     pub(crate) swarm: libp2p::Swarm<Behaviour<Rng>>,
++    /// Whether every connection goes over Reticulum, and so no other address is
++    /// of use.
++    pub(crate) rns_only: bool,
+ }
+ 
+ impl<Rng: rand::Rng + SeedableRng + Send + 'static> Swarm<Rng> {
+@@ -60,47 +63,64 @@ impl<Rng: rand::Rng + SeedableRng + Send + 'static> Swarm<Rng> {
+         let SwarmConfig {
+             gossipsub_config,
+             kademlia_config,
+-            identify_config,
++            mut identify_config,
+             chain_sync_config,
+-            nat_config,
++            mut nat_config,
+             connection_limits_config,
+             identify_protocol_name,
+             kad_protocol_name,
+             host,
+             port,
++            rns,
+             ..
+         } = config;
+ 
+-        let (dns_config, dns_options) = system_dns_config();
+-        let swarm = libp2p::SwarmBuilder::with_existing_identity(keypair)
+-            .with_tokio()
+-            .with_quic()
+-            .with_dns_config(dns_config, dns_options)
+-            .with_behaviour(move |keypair| {
+-                Behaviour::new(
+-                    BehaviourConfig {
+-                        gossipsub_config,
+-                        kademlia_config: kademlia_config.clone(),
+-                        identify_config,
+-                        nat_config,
+-                        connection_limits_config,
+-                        kad_protocol_name: kad_protocol_name.into(),
+-                        identify_protocol_name: identify_protocol_name.into(),
+-                        chain_sync_protocol_name: chain_sync_protocol_name.into(),
+-                        public_key: keypair.public(),
+-                        chain_sync_config,
+-                        chain_sync_max_block_size,
+-                        max_data_size_by_topic,
+-                    },
+-                    rng,
+-                )
+-            })?
+-            .with_swarm_config(|c| c.with_idle_connection_timeout(IDLE_CONN_TIMEOUT))
+-            .build();
++        if rns.is_some() {
++            nat_config = NatSettings::Disabled;
++            // The cache keeps, and dials, whatever addresses a peer claims.
++            // Kademlia knows the usable ones.
++            identify_config.cache_size = Some(0);
++        }
++        let behaviour = Behaviour::new(
++            BehaviourConfig {
++                gossipsub_config,
++                kademlia_config,
++                identify_config,
++                nat_config,
++                connection_limits_config,
++                kad_protocol_name: kad_protocol_name.into(),
++                identify_protocol_name: identify_protocol_name.into(),
++                chain_sync_protocol_name: chain_sync_protocol_name.into(),
++                public_key: keypair.public(),
++                chain_sync_config,
++                chain_sync_max_block_size,
++                max_data_size_by_topic,
++            },
++            rng,
++        )
++        .map_err(|e| -> Box<dyn Error> { e })?;
++
++        let swarm = if let Some(rns) = rns {
++            rns::build_swarm(&keypair, rns, behaviour, IDLE_CONN_TIMEOUT)?
++        } else {
++            let (dns_config, dns_options) = system_dns_config();
++            libp2p::SwarmBuilder::with_existing_identity(keypair)
++                .with_tokio()
++                .with_quic()
++                .with_dns_config(dns_config, dns_options)
++                .with_behaviour(|_| behaviour)?
++                .with_swarm_config(|c| c.with_idle_connection_timeout(IDLE_CONN_TIMEOUT))
++                .build()
++        };
+ 
+         let lb_swarm = {
+-            let listen_addr = multiaddr(host, port);
+-            let mut s = Self { swarm };
++            let rns_only = rns.is_some();
++            let listen_addr = if rns_only {
++                rns::listen_address()
++            } else {
++                multiaddr(host, port)
++            };
++            let mut s = Self { swarm, rns_only };
+             // We start listening on the provided address, which triggers the
+             // Identify flow, which in turn triggers our NAT
+             // traversal state machine.
+diff --git a/nodes/node/binary/src/cli/mod.rs b/nodes/node/binary/src/cli/mod.rs
+index b1bb4ee..7e07bb1 100644
+--- a/nodes/node/binary/src/cli/mod.rs
++++ b/nodes/node/binary/src/cli/mod.rs
+@@ -20,8 +20,9 @@ use crate::{
+         ApiArgs, BlendArgs, CryptarchiaArgs, DeploymentArgs, DeploymentSettings, LogArgs,
+         NetworkArgs, RunConfig, SdpArgs, StateArgs, UserConfig, api::serde::AxumBackendSettings,
+         apply_default_log_filter, blend::serde::core::BackendConfig as BlendCoreConfig,
+-        check_leader_funding_key, check_pow_claim_targets, network::serde::SwarmConfig, update_api,
+-        update_blend, update_cryptarchia, update_network, update_sdp, update_state, update_tracing,
++        check_leader_funding_key, check_pow_claim_targets, network::serde::SwarmConfig, rns,
++        update_api, update_blend, update_cryptarchia, update_network, update_sdp, update_state,
++        update_tracing,
+     },
+ };
+ 
+@@ -307,6 +308,7 @@ fn apply_cli_args(mut user_config: UserConfig, args: CliArgs) -> Result<RunConfi
+     update_api(&mut user_config.api, api_args);
+     update_state(&mut user_config.state, state_args);
+     apply_default_log_filter(&mut user_config.tracing);
++    rns::check(&user_config)?;
+ 
+     let deployment_settings = match deployment_args.custom_deployment_path {
+         None => DeploymentSettings::default(),
+diff --git a/nodes/node/binary/src/cli/participate.rs b/nodes/node/binary/src/cli/participate.rs
+index b76f8d9..c821167 100644
+--- a/nodes/node/binary/src/cli/participate.rs
++++ b/nodes/node/binary/src/cli/participate.rs
+@@ -1,11 +1,15 @@
+-use std::{net::Ipv4Addr, num::NonZeroU16};
++use std::{
++    net::{Ipv4Addr, SocketAddr},
++    num::NonZeroU16,
++};
+ 
+-use anyhow::{Result, anyhow, bail};
++use anyhow::{Context as _, Result, anyhow, bail};
+ use lb_core::sdp::{DeclarationId, Locator, Locators, ProviderId, ServiceType};
+ use lb_key_management_system_service::keys::{Ed25519PublicKey, ZkPublicKey, kdf_public_key};
+-use lb_libp2p::{Multiaddr, Protocol};
++use lb_libp2p::{Multiaddr, Protocol, rns};
+ use lb_sdp_service::DeclarationRequest;
+ use serde::Serialize;
++use tokio::runtime;
+ 
+ use super::ParticipateArgs;
+ use crate::{
+@@ -96,10 +100,17 @@ fn build_blend_data(
+         Err(_) => return Ok(None),
+     };
+ 
+-    let listen_addr = &user_config.blend.core.backend.listening_address;
+-    let nat_config = &user_config.network.backend.swarm.nat;
+-    let locator_addr = resolve_locator_addr(listen_addr, nat_config, external_address)
+-        .and_then(|resolved_ip_addr| resolve_locator_port(resolved_ip_addr, external_port))?;
++    let locator_addr = if let Some(rns) = user_config.rns {
++        if external_address.is_some() || external_port.is_some() {
++            bail!("--external-address and --external-port cannot be used with `rns`");
++        }
++        bridge_address(rns.blend.socks_proxy)?
++    } else {
++        let listen_addr = &user_config.blend.core.backend.listening_address;
++        let nat_config = &user_config.network.backend.swarm.nat;
++        resolve_locator_addr(listen_addr, nat_config, external_address)
++            .and_then(|resolved_ip_addr| resolve_locator_port(resolved_ip_addr, external_port))?
++    };
+     let locators = Locators::from(Locator::try_from(locator_addr).map_err(|e| anyhow!("{e}"))?);
+     let (_, blend_key) = keystore.get_zk(KeyTitle::BLEND_ZK)?;
+     // The zk_id is derived from the quota secret key itself, which the Proof of
+@@ -132,6 +143,21 @@ fn build_blend_data(
+     }))
+ }
+ 
++/// Asks the Reticulum bridge at `socks_proxy`, which has to be running, for the
++/// address of its destination.
++fn bridge_address(socks_proxy: SocketAddr) -> Result<Multiaddr> {
++    // In a thread of its own, as the caller may be in an async runtime already.
++    std::thread::spawn(move || {
++        runtime::Builder::new_current_thread()
++            .enable_all()
++            .build()?
++            .block_on(rns::own_address(socks_proxy))
++    })
++    .join()
++    .map_err(|_| anyhow!("the request to the Reticulum bridge panicked"))?
++    .with_context(|| format!("asking the Reticulum bridge at {socks_proxy} for its address"))
++}
++
+ /// Resolves the blend locator address, replacing an unspecified host with a
+ /// real one determined by (in order of priority):
+ /// 1. `--external-address` CLI flag
+diff --git a/nodes/node/binary/src/config/blend/mod.rs b/nodes/node/binary/src/config/blend/mod.rs
+index c5171b2..e6e9d00 100644
+--- a/nodes/node/binary/src/config/blend/mod.rs
++++ b/nodes/node/binary/src/config/blend/mod.rs
+@@ -23,7 +23,7 @@ use lb_blend_service::{
+     },
+     settings::{EraOrchestratorSettings, OrchestratorSettings},
+ };
+-use lb_libp2p::protocol_name::ProtocolScope;
++use lb_libp2p::{protocol_name::ProtocolScope, rns};
+ use lb_services_utils::overwatch::RecoveryData;
+ use lb_time::era::EraSchedule;
+ 
+@@ -65,6 +65,8 @@ struct BlendEraSettings {
+ /// parameters of each era when the services' settings are built.
+ pub struct ServiceConfig {
+     pub user: Config,
++    /// The Reticulum bridge of the Blend swarms, if they do not run over IP.
++    pub rns: Option<rns::Settings>,
+ }
+ 
+ impl ServiceConfig {
+@@ -188,6 +190,7 @@ impl ServiceConfig {
+             abstain_on_failure: user.abstain_on_failure,
+             backend: Libp2pCoreBlendBackendSettings {
+                 listening_address: user.core.backend.listening_address,
++                rns: self.rns,
+                 max_dial_attempts_per_peer: user.core.backend.max_dial_attempts_per_peer,
+                 peering_degree_check_interval: user.core.backend.peering_degree_check_interval,
+                 era_schedule: blend_eras.map(|era| era.parameters.core_backend.clone()),
+@@ -205,6 +208,7 @@ impl ServiceConfig {
+                     .backend
+                     .max_dial_attempts_per_peer_per_message,
+                 replication_factor: user.edge.backend.replication_factor,
++                rns: self.rns,
+             },
+             dispatcher: dispatcher_settings.clone(),
+             era_schedule: blend_eras.map(|era| era.parameters.edge.clone()),
+diff --git a/nodes/node/binary/src/config/mod.rs b/nodes/node/binary/src/config/mod.rs
+index e2515fb..e3e91b8 100644
+--- a/nodes/node/binary/src/config/mod.rs
++++ b/nodes/node/binary/src/config/mod.rs
+@@ -27,7 +27,7 @@ pub use crate::config::{
+     cryptarchia::serde::Config as CryptarchiaConfig, deployment::DeploymentSettings,
+     kms::serde::Config as KmsConfig, mempool::serde::Config as MempoolConfig,
+     network::serde::Config as NetworkConfig, pow::serde::Config as PoWConfig,
+-    sdp::serde::Config as SdpConfig, state::Config as StateConfig,
++    rns::Config as RnsConfig, sdp::serde::Config as SdpConfig, state::Config as StateConfig,
+     storage::serde::Config as StorageConfig, time::serde::Config as TimeConfig,
+     tracing::serde::Config as TracingConfig, wallet::serde::Config as WalletConfig,
+ };
+@@ -57,6 +57,7 @@ pub mod mempool;
+ pub mod migrations;
+ pub mod network;
+ pub mod pow;
++pub mod rns;
+ pub mod sdp;
+ pub mod state;
+ pub mod storage;
+@@ -93,6 +94,8 @@ pub struct UserConfig {
+     pub tracing: TracingConfig,
+     #[serde(default)]
+     pub state: StateConfig,
++    #[serde(default, skip_serializing_if = "Option::is_none")]
++    pub rns: Option<RnsConfig>,
+ }
+ 
+ /// `config` with this build's version as its first key, the way every config
+@@ -286,6 +289,7 @@ impl UserConfig {
+             // Mining defaults, auto-claim off: unattended claiming is opt-in
+             // through `pow.auto_claim.targets`.
+             pow: PoWConfig::default(),
++            rns: None,
+             kms: KmsConfig::default(),
+             mempool: MempoolConfig::default(),
+             network: NetworkConfig::default(),
+diff --git a/nodes/node/binary/src/config/network/mod.rs b/nodes/node/binary/src/config/network/mod.rs
+index bcf3e4d..590ca27 100644
+--- a/nodes/node/binary/src/config/network/mod.rs
++++ b/nodes/node/binary/src/config/network/mod.rs
+@@ -4,7 +4,7 @@ use lb_core::{self, header::HeaderId};
+ use lb_cryptarchia_engine::time::EraSchedule;
+ use lb_libp2p::{
+     ChainSyncSettings, IdentifySettings, KademliaSettings, SwarmConfig, config::CachingSettings,
+-    protocol_name::ProtocolScope,
++    protocol_name::ProtocolScope, rns,
+ };
+ use lb_network_service::{
+     backends::libp2p::config::{Libp2pConfig, Libp2pEraConfig},
+@@ -23,6 +23,10 @@ pub mod serde;
+ /// protocol names derived from the deployment.
+ pub struct ServiceConfig {
+     pub user: Config,
++    /// The Reticulum bridge of the network swarm, if it does not run over IP.
++    pub rns: Option<rns::Settings>,
++    /// Whether to connect to nodes that announced themselves over Reticulum.
++    pub rns_discovery: bool,
+ }
+ 
+ impl ServiceConfig {
+@@ -40,6 +44,7 @@ impl ServiceConfig {
+         NetworkConfig {
+             backend: Libp2pConfig {
+                 initial_peers: user.backend.initial_peers,
++                rns_discovery: self.rns_discovery,
+                 inner: SwarmConfig {
+                     host: user.backend.swarm.host,
+                     port: user.backend.swarm.port,
+@@ -96,6 +101,7 @@ impl ServiceConfig {
+                     },
+                     nat_config: user.backend.swarm.nat.into(),
+                     connection_limits_config: user.backend.swarm.connection_limits.into(),
++                    rns: self.rns,
+                 },
+                 era_schedule: eras.map(|era| {
+                     let EraRuleset::V1(parameters) = &era.parameters.ruleset;
+diff --git a/nodes/node/binary/src/config/rns.rs b/nodes/node/binary/src/config/rns.rs
+new file mode 100644
+index 0000000..871eb5d
+--- /dev/null
++++ b/nodes/node/binary/src/config/rns.rs
+@@ -0,0 +1,78 @@
++use anyhow::{Result, bail};
++use lb_libp2p::rns::{Settings, is_rns_address};
++use serde::{Deserialize, Serialize};
++
++use crate::config::{UserConfig, network::serde::nat};
++
++/// Runs the node over [Reticulum](https://reticulum.network) instead of IP,
++/// through `hop` processes on the same host.
++///
++/// The network and Blend swarms listen separately, so each has a bridge. Both
++/// are required: with only one of them, the other swarm would announce and dial
++/// IP addresses.
++#[derive(Clone, Copy, Debug, Serialize, Deserialize)]
++pub struct Config {
++    pub network: Settings,
++    pub blend: Settings,
++    /// Whether to connect to nodes whose announces the network bridge has
++    /// heard. Blend needs none of this: its nodes are declared on chain.
++    #[serde(default = "default_discovery")]
++    pub discovery: bool,
++}
++
++const fn default_discovery() -> bool {
++    true
++}
++
++/// Refuses values that conflict with [`Config`], if it is set.
++pub fn check(user_config: &UserConfig) -> Result<()> {
++    let Some(Config { network, blend, .. }) = user_config.rns else {
++        return Ok(());
++    };
++    for (name, settings) in [("network", network), ("blend", blend)] {
++        if !settings.socks_proxy.ip().is_loopback() {
++            bail!(
++                "`rns.{name}.socks_proxy` is {}, but the bridge has to be on a loopback address: \
++                 its connections are not authenticated",
++                settings.socks_proxy
++            );
++        }
++    }
++    if network.socks_proxy == blend.socks_proxy {
++        bail!(
++            "`rns.network.socks_proxy` and `rns.blend.socks_proxy` are both {}: each needs a \
++             bridge of its own, since a bridge forwards inbound streams to a single port",
++            network.socks_proxy
++        );
++    }
++    if network.forward_port == blend.forward_port {
++        bail!(
++            "`rns.network.forward_port` and `rns.blend.forward_port` are both {}",
++            network.forward_port
++        );
++    }
++    if let nat::Config::Static { external_address } = &user_config.network.backend.swarm.nat {
++        bail!(
++            "the external address {external_address} (`network.backend.swarm.nat` or \
++             `--external-address`) cannot be used with `rns`: the node announces the destination \
++             of its bridge"
++        );
++    }
++    let unusable = user_config
++        .network
++        .backend
++        .initial_peers
++        .iter()
++        .filter(|address| !is_rns_address(address))
++        .map(ToString::to_string)
++        .collect::<Vec<_>>();
++    if !unusable.is_empty() {
++        bail!(
++            "the initial peers {} (`network.backend.initial_peers` or `--net-initial-peers`) \
++             cannot be reached with `rns`, which needs /dns/<32 lowercase hex digits>.rns \
++             addresses, preferably followed by /p2p/<peer id>",
++            unusable.join(", ")
++        );
++    }
++    Ok(())
++}
+diff --git a/nodes/node/binary/src/config/sdp/mod.rs b/nodes/node/binary/src/config/sdp/mod.rs
+index 5b967d4..7c09793 100644
+--- a/nodes/node/binary/src/config/sdp/mod.rs
++++ b/nodes/node/binary/src/config/sdp/mod.rs
+@@ -9,6 +9,7 @@ pub mod serde;
+ 
+ pub struct ServiceConfig {
+     pub user: Config,
++    pub rns_only: bool,
+ }
+ 
+ impl ServiceConfig {
+@@ -30,6 +31,7 @@ impl ServiceConfig {
+                     .active_message_tracker
+                     .status_check_interval_in_tip_changes,
+             },
++            rns_only: self.rns_only,
+             recovery_data,
+         }
+     }
+diff --git a/nodes/node/binary/src/config/tests.rs b/nodes/node/binary/src/config/tests.rs
+index 3e186c6..e524ae8 100644
+--- a/nodes/node/binary/src/config/tests.rs
++++ b/nodes/node/binary/src/config/tests.rs
+@@ -32,6 +32,7 @@ use crate::{
+         network::serde::nat,
+         parse_log_filter_layer,
+         pow::serde::ClaimTarget,
++        rns,
+         sdp::{
+             ServiceConfig as SdpServiceConfig,
+             serde::{Config as SdpConfig, RequiredValues as SdpRequiredValues},
+@@ -301,6 +302,7 @@ fn service_settings_receive_recovery_data() {
+     let deployment_settings = DeploymentSettings::default();
+     let (_, blend_core_service_settings, _, _) = BlendServiceConfig {
+         user: user_config.blend.clone(),
++        rns: None,
+     }
+     .into_blend_services_settings(recovery_data.clone(), deployment_settings.era_schedule());
+     assert_eq!(
+@@ -337,6 +339,7 @@ fn service_settings_receive_recovery_data() {
+ 
+     let sdp_service_settings = SdpServiceConfig {
+         user: user_config.sdp.clone(),
++        rns_only: false,
+     }
+     .into_sdp_service_settings(
+         ProviderIdentity {
+@@ -550,6 +553,112 @@ fn nat_config_defaults_its_type_and_rejects_unknown_keys() {
+     assert!(nat("{type: static, autonat: {}}").is_err());
+ }
+ 
++const RNS: &str = "
++network: {socks_proxy: 127.0.0.1:4250, forward_port: 8070}
++blend: {socks_proxy: 127.0.0.1:4251, forward_port: 8071}
++";
++
++fn config_with_rns(rns: &str) -> UserConfig {
++    let mut config = minimal_user_config();
++    config.rns =
++        deserialize_from_value(serde_yaml::from_str(rns).unwrap(), OnUnknownKeys::Fail).unwrap();
++    config
++}
++
++#[test]
++fn rns_is_off_by_default_and_needs_both_bridges() {
++    let yaml = serde_yaml::to_value(minimal_user_config()).unwrap();
++    assert!(yaml.get("rns").is_none());
++    let config: UserConfig = serde_yaml::from_value(yaml).unwrap();
++    assert!(config.rns.is_none());
++    rns::check(&config).unwrap();
++
++    for (rns, error) in [
++        (
++            "network: {socks_proxy: 127.0.0.1:4250, forward_port: 8070}",
++            "missing field `blend`",
++        ),
++        (&RNS.replace("8071", "0"), "expected a nonzero u16"),
++        (&RNS.replace("127.0.0.1:4251", "bridge"), "socket address"),
++    ] {
++        let result = serde_yaml::from_str::<rns::Config>(rns);
++        let message = result.unwrap_err().to_string();
++        assert!(message.contains(error), "{message}");
++    }
++}
++
++#[test]
++fn rns_discovery_is_on_by_default() {
++    assert!(config_with_rns(RNS).rns.unwrap().discovery);
++    let off = format!("{RNS}discovery: false\n");
++    assert!(!config_with_rns(&off).rns.unwrap().discovery);
++}
++
++#[test]
++fn rns_refuses_conflicting_values() {
++    let destination = "0f".repeat(16);
++    let peer = "12D3KooWFrouXfmrR4nsLMtE7wu15DoMJ6VtoUtHinREZCvbWHar";
++    let mut config = config_with_rns(RNS);
++    config.network.backend.initial_peers = vec![
++        format!("/dns/{destination}.rns/p2p/{peer}")
++            .parse()
++            .unwrap(),
++        format!("/dns/{destination}.rns").parse().unwrap(),
++    ];
++    rns::check(&config).unwrap();
++
++    let error = |config: &UserConfig| rns::check(config).unwrap_err().to_string();
++
++    let ip_peer = format!("/ip4/1.2.3.4/udp/3000/quic-v1/p2p/{peer}");
++    config
++        .network
++        .backend
++        .initial_peers
++        .push(ip_peer.parse().unwrap());
++    let message = error(&config);
++    assert!(message.contains(&ip_peer) && !message.contains(&destination));
++
++    let mut config = config_with_rns(RNS);
++    config.network.backend.swarm.nat = nat::Config::Static {
++        external_address: "/ip4/1.2.3.4/udp/1/quic-v1".parse().unwrap(),
++    };
++    assert!(error(&config).contains("external address /ip4/1.2.3.4/udp/1/quic-v1"));
++
++    for (from, to, expected) in [
++        ("127.0.0.1:4251", "127.0.0.1:4250", "a bridge of its own"),
++        ("8071", "8070", "are both 8070"),
++        ("127.0.0.1:4251", "192.0.2.1:4251", "loopback"),
++    ] {
++        let message = error(&config_with_rns(&RNS.replace(from, to)));
++        assert!(message.contains(expected), "{message}");
++    }
++}
++
++#[test]
++fn rns_reaches_the_settings_of_every_swarm() {
++    let config = config_with_rns(RNS);
++    let rns = config.rns.unwrap();
++    let deployment = DeploymentSettings::default();
++    let eras = deployment.era_schedule();
++
++    let network = crate::config::network::ServiceConfig {
++        user: config.network,
++        rns: Some(rns.network),
++        rns_discovery: rns.discovery,
++    }
++    .into_network_service_settings(deployment.genesis_id(), eras);
++    assert_eq!(network.backend.inner.rns, Some(rns.network));
++    assert!(network.backend.rns_discovery);
++
++    let (_, core, edge, _) = BlendServiceConfig {
++        user: config.blend,
++        rns: Some(rns.blend),
++    }
++    .into_blend_services_settings(RecoveryData::default(), eras);
++    assert_eq!(core.backend.rns, Some(rns.blend));
++    assert_eq!(edge.backend.rns, Some(rns.blend));
++}
++
+ fn repo_file(path_from_crate_root: &str) -> std::path::PathBuf {
+     Path::new(env!("CARGO_MANIFEST_DIR")).join(path_from_crate_root)
+ }
+diff --git a/nodes/node/binary/src/lib.rs b/nodes/node/binary/src/lib.rs
+index 0fc97f5..34584af 100644
+--- a/nodes/node/binary/src/lib.rs
++++ b/nodes/node/binary/src/lib.rs
+@@ -134,6 +134,7 @@ pub fn run_node_from_config(
+     let fork_digests = config.deployment.fork_digests();
+ 
+     let eras = config.deployment.era_schedule();
++    let rns = config.user.rns;
+ 
+     report_unused_state(&config.user);
+     // Read before the user settings are consumed piecewise below.
+@@ -154,6 +155,7 @@ pub fn run_node_from_config(
+     let (blend_config, blend_core_config, blend_edge_config, blend_broadcast_config) =
+         BlendConfig {
+             user: config.user.blend,
++            rns: rns.map(|rns| rns.blend),
+         }
+         .into_blend_services_settings(recovery_data.clone(), eras);
+ 
+@@ -181,6 +183,8 @@ pub fn run_node_from_config(
+ 
+     let network_service_config = NetworkConfig {
+         user: config.user.network,
++        rns: rns.map(|rns| rns.network),
++        rns_discovery: rns.is_some_and(|rns| rns.discovery),
+     }
+     .into_network_service_settings(config.deployment.genesis_id(), eras);
+ 
+@@ -196,6 +200,7 @@ pub fn run_node_from_config(
+ 
+     let sdp_config = SdpConfig {
+         user: config.user.sdp,
++        rns_only: rns.is_some(),
+     }
+     .into_sdp_service_settings(provider_identity, recovery_data.clone());
+ 
+diff --git a/services/blend/src/core/backends/libp2p/settings.rs b/services/blend/src/core/backends/libp2p/settings.rs
+index 4804861..cdde82a 100644
+--- a/services/blend/src/core/backends/libp2p/settings.rs
++++ b/services/blend/src/core/backends/libp2p/settings.rs
+@@ -4,7 +4,7 @@ use std::num::NonZeroUsize;
+ use futures::{Stream, StreamExt as _, stream::pending};
+ use lb_blend::message::encap::MessageLayout;
+ use lb_cryptarchia_engine::EraSchedule;
+-use lb_libp2p::protocol_name::StreamProtocol;
++use lb_libp2p::{protocol_name::StreamProtocol, rns};
+ use libp2p::Multiaddr;
+ use tokio::time::{Instant, MissedTickBehavior, interval_at};
+ use tokio_stream::wrappers::IntervalStream;
+@@ -14,6 +14,9 @@ use crate::settings::EraTimingSettings;
+ #[derive(Clone, Debug)]
+ pub struct Libp2pBlendBackendSettings {
+     pub listening_address: Multiaddr,
++    /// The Reticulum bridge that carries every connection, in place of QUIC on
++    /// `listening_address`.
++    pub rns: Option<rns::Settings>,
+     pub max_dial_attempts_per_peer: NonZeroUsize,
+     pub peering_degree_check_interval: Option<Duration>,
+     pub era_schedule: EraSchedule<Libp2pBlendBackendEraSettings>,
+diff --git a/services/blend/src/core/backends/libp2p/swarm.rs b/services/blend/src/core/backends/libp2p/swarm.rs
+index e930ee2..6031a48 100644
+--- a/services/blend/src/core/backends/libp2p/swarm.rs
++++ b/services/blend/src/core/backends/libp2p/swarm.rs
+@@ -23,7 +23,7 @@ use lb_blend::{
+     },
+ };
+ use lb_chain_service::Epoch;
+-use lb_libp2p::{DialError, DialErrorExt as _, DialOpts, SwarmEvent, system_dns_config};
++use lb_libp2p::{DialError, DialErrorExt as _, DialOpts, SwarmEvent, rns, system_dns_config};
+ use lb_log_targets::diagnostic::BLEND_REACHABILITY;
+ use libp2p::{
+     Multiaddr, PeerId, Swarm, SwarmBuilder,
+@@ -186,8 +186,25 @@ where
+             minimum_network_size,
+         }: SwarmParams<'_, Rng, ProofsVerifier>,
+     ) -> Self {
+-        let listening_address = settings.listening_address.clone();
++        let listening_address = if settings.rns.is_some() {
++            rns::listen_address()
++        } else {
++            settings.listening_address.clone()
++        };
+         let local_peer_id = keypair.public().to_peer_id();
++        let behaviour = BlendBehaviour::new(
++            era_settings,
++            local_peer_id,
++            (
++                current_epoch_info.membership.clone(),
++                current_epoch_info.epoch,
++            ),
++            current_epoch_info.proofs_verifier.clone(),
++        );
++        // The idle timeout starts ticking once there are no active streams on a
++        // connection. We want the connection to be closed as soon as all
++        // streams are dropped.
++        let idle_connection_timeout = Duration::ZERO;
+         // The read share only pushes back on a neighbour if the transport stops
+         // accepting what it is not being read. libp2p-quic's default receive
+         // window is 10 MB per stream, which at Blend's frame size is some five
+@@ -197,37 +214,28 @@ where
+         // share: enough that a neighbour sending at the rate the
+         // protocol expects never stalls, and that the `η` rounds it may
+         // hold a message for are not spent waiting on flow control.
+-        let (dns_config, dns_options) = system_dns_config();
+-        let mut swarm = SwarmBuilder::with_existing_identity(keypair)
+-            .with_tokio()
+-            .with_quic_config(|mut quic| {
+-                quic.max_stream_data = receive_window;
+-                // A Blend connection carries one substream in each direction,
+-                // and only the inbound one is read under a share.
+-                quic.max_connection_data = receive_window.saturating_mul(2);
+-                quic
+-            })
+-            .with_dns_config(dns_config, dns_options)
+-            .with_behaviour(|_| {
+-                BlendBehaviour::new(
+-                    era_settings,
+-                    local_peer_id,
+-                    (
+-                        current_epoch_info.membership.clone(),
+-                        current_epoch_info.epoch,
+-                    ),
+-                    current_epoch_info.proofs_verifier.clone(),
+-                )
+-            })
+-            .expect("Blend Behaviour should be built")
+-            .with_swarm_config(|cfg| {
+-                // The idle timeout starts ticking once there are no active
+-                // streams on a connection. We want the
+-                // connection to be closed as soon as
+-                // all streams are dropped.
+-                cfg.with_idle_connection_timeout(Duration::ZERO)
+-            })
+-            .build();
++        let mut swarm = if let Some(rns) = settings.rns {
++            // Yamux opens a stream with a window of 256 KiB, and grows it only
++            // for a reader that keeps up.
++            rns::build_swarm(&keypair, rns, behaviour, idle_connection_timeout)
++                .expect("Blend Reticulum swarm should be built")
++        } else {
++            let (dns_config, dns_options) = system_dns_config();
++            SwarmBuilder::with_existing_identity(keypair)
++                .with_tokio()
++                .with_quic_config(|mut quic| {
++                    quic.max_stream_data = receive_window;
++                    // A Blend connection carries one substream in each direction,
++                    // and only the inbound one is read under a share.
++                    quic.max_connection_data = receive_window.saturating_mul(2);
++                    quic
++                })
++                .with_dns_config(dns_config, dns_options)
++                .with_behaviour(|_| behaviour)
++                .expect("Blend Behaviour should be built")
++                .with_swarm_config(|cfg| cfg.with_idle_connection_timeout(idle_connection_timeout))
++                .build()
++        };
+ 
+         tracing::info!(target: LOG_TARGET, "Blend core swarm started with local peer id: {:?} and listening address: {listening_address:?}", swarm.local_peer_id());
+ 
+diff --git a/services/blend/src/edge/backends/libp2p/mod.rs b/services/blend/src/edge/backends/libp2p/mod.rs
+index fe87152..02d17fd 100644
+--- a/services/blend/src/edge/backends/libp2p/mod.rs
++++ b/services/blend/src/edge/backends/libp2p/mod.rs
+@@ -45,16 +45,11 @@ impl<RuntimeServiceId> BlendBackend<PeerId, RuntimeServiceId> for Libp2pBlendBac
+     where
+         Rng: rand::Rng + Send + 'static,
+     {
+-        let Libp2pBlendBackendSettings {
+-            max_dial_attempts_per_peer_per_message,
+-            replication_factor,
+-        } = settings;
+         let Libp2pBlendBackendEraSettings { protocol_name } = era_settings;
+         let (swarm_command_sender, swarm_command_receiver) = mpsc::channel(CHANNEL_SIZE);
+         let swarm_identity = keypair(&non_ephemeral_signing_key);
+         let swarm = BlendSwarm::new(
+-            max_dial_attempts_per_peer_per_message,
+-            replication_factor,
++            settings,
+             protocol_name.into_inner(),
+             membership,
+             rng,
+diff --git a/services/blend/src/edge/backends/libp2p/settings.rs b/services/blend/src/edge/backends/libp2p/settings.rs
+index 3f999f4..313eff2 100644
+--- a/services/blend/src/edge/backends/libp2p/settings.rs
++++ b/services/blend/src/edge/backends/libp2p/settings.rs
+@@ -1,6 +1,6 @@
+ use core::num::NonZeroUsize;
+ 
+-use lb_libp2p::protocol_name::StreamProtocol;
++use lb_libp2p::{protocol_name::StreamProtocol, rns};
+ 
+ /// The libp2p edge backend's settings that are the same in every era.
+ #[derive(Clone, Debug)]
+@@ -9,6 +9,8 @@ pub struct Libp2pBlendBackendSettings {
+     // $\Phi_{EC}$: the minimum number of connections that the edge node establishes with
+     // core nodes to send a single message that needs to be blended.
+     pub replication_factor: NonZeroUsize,
++    /// The Reticulum bridge that carries every connection, in place of QUIC.
++    pub rns: Option<rns::Settings>,
+ }
+ 
+ /// The libp2p edge backend's settings in an era.
+diff --git a/services/blend/src/edge/backends/libp2p/swarm.rs b/services/blend/src/edge/backends/libp2p/swarm.rs
+index 8b7af55..29158b8 100644
+--- a/services/blend/src/edge/backends/libp2p/swarm.rs
++++ b/services/blend/src/edge/backends/libp2p/swarm.rs
+@@ -10,7 +10,7 @@ use lb_blend::{
+     network::{message::OutgoingMessage, send_msg},
+     scheduling::membership::{Membership, Node},
+ };
+-use lb_libp2p::{DialError, DialErrorExt as _, DialOpts, SwarmEvent, system_dns_config};
++use lb_libp2p::{DialError, DialErrorExt as _, DialOpts, SwarmEvent, rns, system_dns_config};
+ use libp2p::{
+     Multiaddr, PeerId, StreamProtocol, Swarm, SwarmBuilder,
+     identity::Keypair,
+@@ -19,7 +19,7 @@ use libp2p::{
+ use tokio::sync::mpsc;
+ use tracing::{debug, error, info, trace, warn};
+ 
+-use crate::edge::backends::libp2p::LOG_TARGET;
++use crate::edge::backends::libp2p::{LOG_TARGET, Libp2pBlendBackendSettings};
+ 
+ #[derive(Debug)]
+ pub struct DialAttempt {
+@@ -108,28 +108,36 @@ where
+     Rng: rand::Rng,
+ {
+     pub(super) fn new(
+-        max_dial_attempts_per_connection: NonZeroUsize,
+-        replication_factor: NonZeroUsize,
++        Libp2pBlendBackendSettings {
++            max_dial_attempts_per_peer_per_message: max_dial_attempts_per_connection,
++            replication_factor,
++            rns,
++        }: Libp2pBlendBackendSettings,
+         protocol_name: StreamProtocol,
+         membership: Membership<PeerId>,
+         rng: Rng,
+         command_receiver: mpsc::Receiver<Command>,
+         identity: Keypair,
+     ) -> Self {
+-        let (dns_config, dns_options) = system_dns_config();
+-        let swarm = SwarmBuilder::with_existing_identity(identity)
+-            .with_tokio()
+-            .with_quic()
+-            .with_dns_config(dns_config, dns_options)
+-            .with_behaviour(|_| libp2p_stream::Behaviour::new())
+-            .expect("Behaviour should be built")
+-            .with_swarm_config(|cfg| {
+-                // We cannot use zero as that would immediately close a
+-                // connection with an edge node before they have
+-                // a chance to upgrade the stream and send the message.
+-                cfg.with_idle_connection_timeout(Duration::from_secs(1))
+-            })
+-            .build();
++        // We cannot use zero as that would immediately close a connection with an
++        // edge node before they have a chance to upgrade the stream and send the
++        // message.
++        let idle_connection_timeout = Duration::from_secs(1);
++        let behaviour = libp2p_stream::Behaviour::new();
++        let swarm = if let Some(rns) = rns {
++            rns::build_swarm(&identity, rns, behaviour, idle_connection_timeout)
++                .expect("Reticulum swarm should be built")
++        } else {
++            let (dns_config, dns_options) = system_dns_config();
++            SwarmBuilder::with_existing_identity(identity)
++                .with_tokio()
++                .with_quic()
++                .with_dns_config(dns_config, dns_options)
++                .with_behaviour(|_| behaviour)
++                .expect("Behaviour should be built")
++                .with_swarm_config(|cfg| cfg.with_idle_connection_timeout(idle_connection_timeout))
++                .build()
++        };
+ 
+         tracing::info!(target: LOG_TARGET, "Blend edge swarm started with local peer id: {:?}.", swarm.local_peer_id());
+ 
+diff --git a/services/network/Cargo.toml b/services/network/Cargo.toml
+index 18b3d06..0ea8831 100644
+--- a/services/network/Cargo.toml
++++ b/services/network/Cargo.toml
+@@ -28,7 +28,7 @@ lb-utils            = { features = ["tokio"], workspace = true }
+ overwatch           = { workspace = true }
+ rand                = { features = ["alloc", "chacha", "std_rng", "sys_rng"], workspace = true }
+ serde               = { features = ["derive"], workspace = true }
+-tokio               = { features = ["macros", "sync"], workspace = true }
++tokio               = { features = ["macros", "sync", "time"], workspace = true }
+ tokio-stream        = { workspace = true }
+ tracing             = { workspace = true }
+ utoipa              = { features = ["macros"], optional = true, workspace = true }
+diff --git a/services/network/src/backends/libp2p/config.rs b/services/network/src/backends/libp2p/config.rs
+index 655101a..5acb1c3 100644
+--- a/services/network/src/backends/libp2p/config.rs
++++ b/services/network/src/backends/libp2p/config.rs
+@@ -13,6 +13,9 @@ pub struct Libp2pConfig {
+     pub inner: SwarmConfig,
+     /// Initial peers to connect to.
+     pub initial_peers: Vec<Multiaddr>,
++    /// Whether to connect to nodes that announced themselves on the Reticulum
++    /// network. Has an effect only if `inner.rns` is set.
++    pub rns_discovery: bool,
+     pub era_schedule: Libp2pEraSchedule,
+ }
+ 
+diff --git a/services/network/src/backends/libp2p/mod.rs b/services/network/src/backends/libp2p/mod.rs
+index 2c74229..9cc2603 100644
+--- a/services/network/src/backends/libp2p/mod.rs
++++ b/services/network/src/backends/libp2p/mod.rs
+@@ -1,9 +1,11 @@
+ mod command;
+ pub mod config;
++mod rns_discovery;
+ pub(crate) mod swarm;
+ 
+ use std::collections::HashSet;
+ 
++use lb_libp2p::rns;
+ pub use lb_libp2p::{
+     PeerId,
+     libp2p::gossipsub::{Message, TopicHash},
+@@ -16,7 +18,6 @@ use rand::rngs::ChaCha20Rng;
+ use tokio::sync::{broadcast, mpsc};
+ use tokio_stream::wrappers::{BroadcastStream, ReceiverStream};
+ 
+-use self::swarm::SwarmHandler;
+ pub use self::{
+     command::{
+         ChainSyncCommand, Command, Dial, DiscoveryCommand, Libp2pInfo, NetworkCommand,
+@@ -24,6 +25,7 @@ pub use self::{
+     },
+     config::{Libp2pConfig, Libp2pEraConfig},
+ };
++use self::{rns_discovery::RnsDiscovery, swarm::SwarmHandler};
+ use super::NetworkBackend;
+ use crate::message::ChainSyncEvent;
+ 
+@@ -50,6 +52,7 @@ impl<RuntimeServiceId> NetworkBackend<RuntimeServiceId> for Libp2p {
+         let (commands_tx, commands_rx) = mpsc::channel(BUFFER_SIZE);
+ 
+         let initial_peers = config.initial_peers.clone();
++        let rns = config.inner.rns.filter(|_| config.rns_discovery);
+ 
+         let mut swarm_handler =
+             SwarmHandler::new(config, current_era, commands_tx.clone(), commands_rx, rng);
+@@ -62,6 +65,16 @@ impl<RuntimeServiceId> NetworkBackend<RuntimeServiceId> for Libp2p {
+             },
+         );
+ 
++        if let Some(rns::Settings { socks_proxy, .. }) = rns {
++            let rng: ChaCha20Rng = rand::make_rng();
++            let discovery = RnsDiscovery::new(commands_tx.clone(), rng);
++            spawn_on(
++                overwatch_handle.runtime(),
++                "logos/network/rns-discovery",
++                discovery.run(move || rns::known_peers(socks_proxy)),
++            );
++        }
++
+         Self { commands_tx }
+     }
+ 
+diff --git a/services/network/src/backends/libp2p/rns_discovery.rs b/services/network/src/backends/libp2p/rns_discovery.rs
+new file mode 100644
+index 0000000..7ebce2d
+--- /dev/null
++++ b/services/network/src/backends/libp2p/rns_discovery.rs
+@@ -0,0 +1,406 @@
++//! Connects to nodes that announced themselves on the Reticulum network.
++//!
++//! The bridge hears the announces of the other bridges of its service. They
++//! carry a destination and no peer id, which the connection tells. Nothing says
++//! that a node behind an announce is honest or on the same chain, so announces
++//! are only used to connect: they add no peer to the initial block download.
++
++use std::{
++    collections::{HashMap, HashSet},
++    io,
++    time::Duration,
++};
++
++use futures::future::join_all;
++use lb_libp2p::{Multiaddr, PeerId, rns};
++use lb_log_targets::network_service;
++use rand::{Rng, RngExt as _, seq::SliceRandom as _};
++use tokio::{
++    sync::{mpsc, oneshot},
++    time::{Instant, sleep, timeout},
++};
++
++use super::{Command, Dial, DiscoveryCommand, NetworkCommand, swarm::MAX_RETRY};
++
++const LOG_TARGET: &str = network_service::backends::libp2p::ROOT;
++
++const LOOKUP_INTERVAL: Duration = Duration::from_secs(10);
++/// How long a lookup waits for its dials. They continue after that.
++const DIAL_TIMEOUT: Duration = Duration::from_secs(30);
++/// Peers of the same chain to be connected to before this stops to look for
++/// more. Kademlia works from there.
++const TARGET_PEERS: usize = 6;
++/// Until a destination that answered, or that a connected peer claims, is
++/// dialed again.
++const REDIAL_INTERVAL: Duration = Duration::from_mins(30);
++const INITIAL_BACKOFF: Duration = Duration::from_mins(1);
++
++/// The connected peers, with the addresses that they say they have.
++type Connected = HashMap<PeerId, Vec<Multiaddr>>;
++
++struct Candidate {
++    due: Instant,
++    failures: u32,
++    /// Who answered there.
++    peer: Option<PeerId>,
++    /// A connected peer said once that it is there.
++    claimed: bool,
++}
++
++impl Candidate {
++    fn is_connected(&self, connected: &Connected) -> bool {
++        self.peer.is_some_and(|peer| connected.contains_key(&peer))
++    }
++
++    fn after_failure(&self) -> Self {
++        let backoff = INITIAL_BACKOFF * 2u32.pow(self.failures.min(5));
++        Self {
++            due: Instant::now() + backoff.min(REDIAL_INTERVAL),
++            failures: self.failures.saturating_add(1),
++            peer: None,
++            claimed: self.claimed,
++        }
++    }
++}
++
++/// The commands channel is closed, as the swarm has stopped.
++struct Stopped;
++
++pub(super) struct RnsDiscovery<Rng> {
++    commands_tx: mpsc::Sender<Command>,
++    rng: Rng,
++    candidates: HashMap<Multiaddr, Candidate>,
++}
++
++impl<R: Rng + Send + Sync> RnsDiscovery<R> {
++    pub(super) fn new(commands_tx: mpsc::Sender<Command>, rng: R) -> Self {
++        Self {
++            commands_tx,
++            rng,
++            candidates: HashMap::new(),
++        }
++    }
++
++    /// Looks for peers among the destinations that `known_peers` returns, until
++    /// the swarm stops.
++    pub(super) async fn run<Lookup>(mut self, known_peers: impl Fn() -> Lookup + Send)
++    where
++        Lookup: Future<Output = io::Result<Vec<Multiaddr>>> + Send,
++    {
++        loop {
++            let Ok(connected) = self.connected().await else {
++                return;
++            };
++            let missing = self.missing_peers(&connected);
++            if missing > 0 {
++                match known_peers().await {
++                    Ok(known) => {
++                        if self.dial_some(known, &connected, missing).await.is_err() {
++                            return;
++                        }
++                    }
++                    Err(e) => {
++                        tracing::debug!(target: LOG_TARGET, "Cannot read the announced Reticulum destinations: {e}");
++                    }
++                }
++            }
++            sleep(LOOKUP_INTERVAL).await;
++        }
++    }
++
++    /// Peers that connected by themselves fill at most half of the places.
++    /// Otherwise a few of them could keep this node from all others.
++    fn missing_peers(&self, connected: &Connected) -> usize {
++        let chosen = self
++            .candidates
++            .values()
++            .filter(|candidate| candidate.is_connected(connected))
++            .count();
++        let others = connected.len().saturating_sub(chosen).min(TARGET_PEERS / 2);
++        TARGET_PEERS.saturating_sub(chosen + others)
++    }
++
++    /// Dials up to `missing` of the `known` destinations.
++    async fn dial_some(
++        &mut self,
++        known: Vec<Multiaddr>,
++        connected: &Connected,
++        missing: usize,
++    ) -> Result<(), Stopped> {
++        let now = Instant::now();
++        let announced = known.iter().collect::<HashSet<_>>();
++        self.candidates
++            .retain(|address, _| announced.contains(address));
++        for address in &known {
++            // Two nodes can hear each other at the same moment. They should not
++            // both dial.
++            let delay = LOOKUP_INTERVAL.mul_f64(self.rng.random_range(0.0..1.0));
++            self.candidates
++                .entry(address.clone())
++                .or_insert_with(|| Candidate {
++                    due: now + delay,
++                    failures: 0,
++                    peer: None,
++                    claimed: false,
++                });
++        }
++
++        // Nothing proves what a peer says about itself, so it does not hold forever.
++        for address in connected.values().flatten().filter_map(rns::destination) {
++            if let Some(candidate) = self.candidates.get_mut(&address)
++                && !candidate.claimed
++                && candidate.due <= now
++            {
++                candidate.claimed = true;
++                candidate.due = now + REDIAL_INTERVAL;
++            }
++        }
++
++        let mut due = known
++            .into_iter()
++            .filter(|address| {
++                let candidate = &self.candidates[address];
++                candidate.due <= now && !candidate.is_connected(connected)
++            })
++            .collect::<Vec<_>>();
++        due.shuffle(&mut self.rng);
++        // Destinations that do not answer must not crowd out the others.
++        due.sort_by_key(|address| self.candidates[address].failures);
++        due.truncate(missing);
++
++        let results = join_all(due.iter().map(|address| self.dial(address))).await;
++        for (address, result) in due.into_iter().zip(results) {
++            let peer = result?;
++            self.record(address, peer);
++        }
++        Ok(())
++    }
++
++    fn record(&mut self, address: Multiaddr, peer: Option<PeerId>) {
++        let candidate = match peer {
++            Some(peer) => {
++                tracing::info!(target: LOG_TARGET, "Connected to peer {peer}, which announced itself at {address}");
++                Candidate {
++                    due: Instant::now() + REDIAL_INTERVAL,
++                    failures: 0,
++                    peer: Some(peer),
++                    claimed: false,
++                }
++            }
++            None => self.candidates[&address].after_failure(),
++        };
++        self.candidates.insert(address, candidate);
++    }
++
++    /// The peer at `address`, or `None` if it cannot be reached.
++    async fn dial(&self, address: &Multiaddr) -> Result<Option<PeerId>, Stopped> {
++        let (result_sender, result) = oneshot::channel();
++        let dial = Dial {
++            addr: address.clone(),
++            // The next attempt is up to this module.
++            retry_count: MAX_RETRY,
++            result_sender,
++        };
++        self.send(Command::Network(NetworkCommand::Connect(dial)))
++            .await?;
++        // The sender is dropped if the dial fails later on.
++        Ok(match timeout(DIAL_TIMEOUT, result).await {
++            Ok(Ok(Ok(peer))) => Some(peer),
++            Ok(_) | Err(_) => None,
++        })
++    }
++
++    async fn connected(&self) -> Result<Connected, Stopped> {
++        let (reply, answer) = oneshot::channel();
++        self.send(Command::Discovery(
++            DiscoveryCommand::GetConnectedPeerAddresses { reply },
++        ))
++        .await?;
++        answer.await.map_err(|_| Stopped)
++    }
++
++    async fn send(&self, command: Command) -> Result<(), Stopped> {
++        self.commands_tx.send(command).await.map_err(|_| Stopped)
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use rand::{SeedableRng as _, rngs::StdRng};
++
++    use super::*;
++
++    fn destination(byte: u8) -> Multiaddr {
++        format!("/dns/{}.rns", format!("{byte:02x}").repeat(16))
++            .parse()
++            .unwrap()
++    }
++
++    /// A swarm that answers the commands of the discovery.
++    #[derive(Default)]
++    struct FakeSwarm {
++        connected: HashMap<PeerId, Vec<Multiaddr>>,
++        /// Whether dials succeed.
++        reachable: bool,
++        dialed: Vec<(Multiaddr, Instant)>,
++    }
++
++    /// Runs the discovery with `known` destinations for `duration`, and returns
++    /// the dials.
++    async fn dials(
++        known: Vec<Multiaddr>,
++        mut swarm: FakeSwarm,
++        duration: Duration,
++    ) -> Vec<(Multiaddr, Duration)> {
++        let (commands_tx, mut commands_rx) = mpsc::channel(8);
++        let started = Instant::now();
++        let serve = async {
++            while let Some(command) = commands_rx.recv().await {
++                match command {
++                    Command::Discovery(DiscoveryCommand::GetConnectedPeerAddresses { reply }) => {
++                        reply.send(swarm.connected.clone()).unwrap();
++                    }
++                    Command::Network(NetworkCommand::Connect(dial)) => {
++                        assert_eq!(dial.retry_count, MAX_RETRY);
++                        swarm.dialed.push((dial.addr.clone(), Instant::now()));
++                        if swarm.reachable {
++                            let peer = PeerId::random();
++                            let with_id = dial.addr.with_p2p(peer).unwrap();
++                            swarm.connected.insert(peer, vec![with_id]);
++                            dial.result_sender.send(Ok(peer)).unwrap();
++                        }
++                    }
++                    other => panic!("unexpected command {other:?}"),
++                }
++            }
++        };
++        let discovery = RnsDiscovery::new(commands_tx, StdRng::seed_from_u64(1));
++        let run = discovery.run(|| {
++            let known = known.clone();
++            async move { Ok(known) }
++        });
++        drop(timeout(duration, async { tokio::join!(run, serve) }).await);
++        swarm
++            .dialed
++            .iter()
++            .map(|(address, at)| (address.clone(), *at - started))
++            .collect()
++    }
++
++    #[tokio::test(start_paused = true)]
++    async fn connects_once_to_each_announced_destination() {
++        let known = vec![destination(1), destination(2)];
++        let swarm = FakeSwarm {
++            reachable: true,
++            ..FakeSwarm::default()
++        };
++        let mut dialed = dials(known.clone(), swarm, Duration::from_mins(120)).await;
++        dialed.sort_by_key(|(address, _)| address.to_string());
++        assert_eq!(
++            dialed
++                .iter()
++                .map(|(address, _)| address)
++                .collect::<Vec<_>>(),
++            known.iter().collect::<Vec<_>>()
++        );
++        assert!(dialed.iter().all(|(_, at)| *at <= 2 * LOOKUP_INTERVAL));
++    }
++
++    #[tokio::test(start_paused = true)]
++    async fn stops_at_the_target() {
++        let swarm = FakeSwarm {
++            reachable: true,
++            ..FakeSwarm::default()
++        };
++        let known = (0..20).map(destination).collect();
++        let dialed = dials(known, swarm, Duration::from_mins(5)).await;
++        assert_eq!(dialed.len(), TARGET_PEERS);
++    }
++
++    #[tokio::test(start_paused = true)]
++    async fn does_not_dial_a_peer_that_connected_by_itself() {
++        let peer = PeerId::random();
++        let swarm = FakeSwarm {
++            connected: HashMap::from([(peer, vec![destination(1).with_p2p(peer).unwrap()])]),
++            reachable: true,
++            ..FakeSwarm::default()
++        };
++        let known = vec![destination(1), destination(2)];
++        let dialed = dials(known, swarm, Duration::from_mins(5)).await;
++        assert_eq!(dialed.len(), 1);
++        assert_eq!(dialed[0].0, destination(2));
++    }
++
++    #[tokio::test(start_paused = true)]
++    async fn does_not_believe_a_claim_forever() {
++        let known = vec![destination(1)];
++        let claim = known[0].clone();
++        let swarm = FakeSwarm {
++            connected: HashMap::from([(PeerId::random(), vec![claim])]),
++            ..FakeSwarm::default()
++        };
++        let dialed = dials(known, swarm, Duration::from_mins(31)).await;
++        assert_eq!(dialed.len(), 1);
++        assert!(dialed[0].1 >= REDIAL_INTERVAL);
++    }
++
++    #[tokio::test(start_paused = true)]
++    async fn keeps_half_of_the_places_for_its_own_choice() {
++        let swarm = FakeSwarm {
++            connected: std::iter::repeat_with(|| (PeerId::random(), Vec::new()))
++                .take(20)
++                .collect(),
++            reachable: true,
++            ..FakeSwarm::default()
++        };
++        let known = (0..20).map(destination).collect();
++        let dialed = dials(known, swarm, Duration::from_mins(5)).await;
++        assert_eq!(dialed.len(), TARGET_PEERS - TARGET_PEERS / 2);
++    }
++
++    #[tokio::test(start_paused = true)]
++    async fn tries_new_destinations_before_silent_ones() {
++        let known = (0..18).map(destination).collect::<Vec<_>>();
++        let dialed = dials(known, FakeSwarm::default(), Duration::from_mins(3)).await;
++        let first = dialed[..18]
++            .iter()
++            .map(|(address, _)| address)
++            .collect::<HashSet<_>>();
++        assert_eq!(first.len(), 18);
++    }
++
++    #[tokio::test(start_paused = true)]
++    async fn waits_longer_after_each_failure() {
++        let dialed = dials(
++            vec![destination(1)],
++            FakeSwarm::default(),
++            Duration::from_hours(3),
++        )
++        .await;
++        let gaps = dialed
++            .windows(2)
++            .map(|pair| pair[1].1.saturating_sub(pair[0].1))
++            .collect::<Vec<_>>();
++        for (i, minutes) in [1, 2, 4, 8, 16, 30, 30].into_iter().enumerate() {
++            let expected = Duration::from_mins(minutes);
++            assert!(
++                gaps[i] >= expected && gaps[i] <= expected + DIAL_TIMEOUT + 2 * LOOKUP_INTERVAL,
++                "gap {i} is {:?}",
++                gaps[i]
++            );
++        }
++    }
++
++    #[tokio::test(start_paused = true)]
++    async fn ends_with_the_swarm() {
++        let (commands_tx, commands_rx) = mpsc::channel(8);
++        drop(commands_rx);
++        let discovery = RnsDiscovery::new(commands_tx, StdRng::seed_from_u64(1));
++        timeout(
++            Duration::from_mins(1),
++            discovery.run(async || Ok(vec![destination(1)])),
++        )
++        .await
++        .unwrap();
++    }
++}
+diff --git a/services/network/src/backends/libp2p/swarm/kademlia.rs b/services/network/src/backends/libp2p/swarm/kademlia.rs
+index 5aa6018..325b402 100644
+--- a/services/network/src/backends/libp2p/swarm/kademlia.rs
++++ b/services/network/src/backends/libp2p/swarm/kademlia.rs
+@@ -21,6 +21,11 @@ pub enum DiscoveryCommand {
+     GetDiscoveredPeers {
+         reply: oneshot::Sender<HashSet<PeerId>>,
+     },
++    /// The peers that are connected and take part in the same Kademlia network,
++    /// with their addresses.
++    GetConnectedPeerAddresses {
++        reply: oneshot::Sender<HashMap<PeerId, Vec<Multiaddr>>>,
++    },
+     DumpRoutingTable {
+         reply: oneshot::Sender<HashMap<usize, Vec<PeerId>>>,
+     },
+@@ -84,6 +89,15 @@ impl<R: rand::Rng + rand::SeedableRng + Send + 'static> SwarmHandler<R> {
+ 
+                 drop(reply.send(discovered_peers));
+             }
++            DiscoveryCommand::GetConnectedPeerAddresses { reply } => {
++                let mut peers = self.swarm.kademlia_discovered_peers();
++                peers.retain(|peer| self.swarm.swarm().is_connected(&peer.peer_id));
++                let addresses = peers
++                    .into_iter()
++                    .map(|peer| (peer.peer_id, peer.addrs))
++                    .collect();
++                drop(reply.send(addresses));
++            }
+             DiscoveryCommand::DumpRoutingTable { reply } => {
+                 let result = self.swarm.kademlia_routing_table_dump();
+                 tracing::trace!(target: LOG_TARGET, "Routing table dump: {result:?}");
+diff --git a/services/network/src/backends/libp2p/swarm/mod.rs b/services/network/src/backends/libp2p/swarm/mod.rs
+index a9296d4..873eed5 100644
+--- a/services/network/src/backends/libp2p/swarm/mod.rs
++++ b/services/network/src/backends/libp2p/swarm/mod.rs
+@@ -124,7 +124,7 @@ fn max_data_size_by_topic_of_eras(era_schedule: &Libp2pEraSchedule) -> HashMap<T
+ // TODO: make this configurable
+ const BACKOFF: u64 = 5;
+ // TODO: make this configurable
+-const MAX_RETRY: u32 = 3;
++pub(super) const MAX_RETRY: u32 = 3;
+ 
+ impl<Rng: rand::Rng + SeedableRng + Send + 'static> SwarmHandler<Rng> {
+     pub fn new(
+@@ -654,6 +654,7 @@ mod tests {
+                 max_established_per_peer: 8.try_into().unwrap(),
+                 max_incoming_per_ip: 8.try_into().unwrap(),
+             },
++            rns: None,
+         }
+     }
+ 
+@@ -689,6 +690,7 @@ mod tests {
+         Libp2pConfig {
+             inner: create_swarm_config(port, !initial_peers.is_empty()),
+             initial_peers,
++            rns_discovery: false,
+             era_schedule: one_era(max_data_size_by_topic),
+         }
+     }
+@@ -732,6 +734,7 @@ mod tests {
+         let config = Libp2pConfig {
+             inner: create_swarm_config(get_available_udp_port().unwrap(), false),
+             initial_peers: vec![],
++            rns_discovery: false,
+             era_schedule,
+         };
+ 
+diff --git a/services/sdp/Cargo.toml b/services/sdp/Cargo.toml
+index e749d8d..a6f4f87 100644
+--- a/services/sdp/Cargo.toml
++++ b/services/sdp/Cargo.toml
+@@ -19,6 +19,7 @@ lb-chain-service              = { workspace = true }
+ lb-core                       = { workspace = true }
+ lb-key-management-system-keys = { workspace = true }
+ lb-ledger                     = { workspace = true }
++lb-libp2p                     = { workspace = true }
+ lb-log-targets                = { workspace = true }
+ lb-services-utils             = { workspace = true }
+ lb-tracing                    = { workspace = true }
+diff --git a/services/sdp/src/lib.rs b/services/sdp/src/lib.rs
+index 5ec3743..cb1e439 100644
+--- a/services/sdp/src/lib.rs
++++ b/services/sdp/src/lib.rs
+@@ -26,12 +26,13 @@ use lb_core::{
+         transactions::{MantleTxBuilder, TxHash, states::Preverified},
+     },
+     sdp::{
+-        ActiveMessage, ActivityMetadata, Declaration, DeclarationId, Locators, Nonce, ProviderId,
+-        ServiceType,
++        ActiveMessage, ActivityMetadata, Declaration, DeclarationId, Locator, Locators, Nonce,
++        ProviderId, ServiceType,
+     },
+ };
+ use lb_key_management_system_keys::keys::ZkPublicKey;
+ use lb_ledger::{Intent, IntentStatus, LedgerState};
++use lb_libp2p::rns::is_rns_address;
+ use lb_log_targets::{diagnostic::BLEND_REACHABILITY, sdp};
+ use lb_services_utils::overwatch::{RecoveryData, RecoveryOperator, StorageRecoverySettings};
+ use overwatch::{
+@@ -69,6 +70,12 @@ pub enum SdpError {
+ 
+     #[error("Chain API error: {0}")]
+     ChainApi(#[from] DynError),
++
++    #[error(
++        "Cannot declare the locator {0}: this node runs over Reticulum, and can only be reached at \
++         /dns/<32 lowercase hex digits>.rns addresses"
++    )]
++    NotRnsLocator(Locator),
+ }
+ 
+ #[derive(Serialize, Deserialize, Clone, Debug)]
+@@ -108,6 +115,16 @@ impl DeclarationRequest {
+     }
+ }
+ 
++/// Refuses `locators` if any is not the address of a Reticulum destination.
++fn check_rns_locators(locators: &Locators) -> Result<(), SdpError> {
++    locators
++        .iter()
++        .find(|locator| !is_rns_address(locator.as_ref()))
++        .map_or(Ok(()), |locator| {
++            Err(SdpError::NotRnsLocator(locator.clone()))
++        })
++}
++
+ impl From<&DeclarationRequest> for DeclarationConfig {
+     fn from(request: &DeclarationRequest) -> Self {
+         Self {
+@@ -133,6 +150,9 @@ pub struct SdpSettings {
+     pub provider_identity: ProviderIdentity,
+     pub wallet_config: SdpWalletConfig,
+     pub active_message_tracker: intent::Config,
++    /// Whether the node is only reachable over Reticulum, and so must not
++    /// publish any other address on chain.
++    pub rns_only: bool,
+     #[serde(skip)]
+     pub recovery_data: RecoveryData,
+ }
+@@ -294,6 +314,7 @@ where
+     service_resources_handle: OpaqueServiceResourcesHandle<Self, RuntimeServiceId>,
+     provider_identity: ProviderIdentity,
+     wallet_config: SdpWalletConfig,
++    rns_only: bool,
+     active_message_tracker_config: intent::Config,
+     active_message_tracker: Option<IntentTracker<Activity, CryptarchiaServiceApi<ChainService>>>,
+     /// Activity message restored from the previous run, to be tracked again.
+@@ -355,6 +376,7 @@ where
+             provider_identity: settings.provider_identity,
+             service_resources_handle,
+             wallet_config: settings.wallet_config,
++            rns_only: settings.rns_only,
+             active_message_tracker_config: settings.active_message_tracker,
+             active_message_tracker: None,
+             restored_activity: initial_state.pending_activity,
+@@ -492,14 +514,20 @@ where
+ 
+                 let declaration_id = declaration.id();
+                 let wallet_config = self.wallet_config.clone();
++                let rns_only = self.rns_only;
+                 Some(Box::pin(async move {
+-                    let result = Self::submit_declaration(
+-                        declaration,
+-                        wallet_adapter,
+-                        mempool_adapter,
+-                        &wallet_config,
+-                    )
+-                    .await;
++                    let result =
++                        if rns_only && let Err(e) = check_rns_locators(&declaration.locators) {
++                            Err(e.into())
++                        } else {
++                            Self::submit_declaration(
++                                declaration,
++                                wallet_adapter,
++                                mempool_adapter,
++                                &wallet_config,
++                            )
++                            .await
++                        };
+                     Submission::Declaration {
+                         declaration_id,
+                         result,
+@@ -1466,7 +1494,7 @@ mod tests {
+     use std::str::FromStr as _;
+ 
+     use lb_blend_proofs::{quota::VerifiedProofOfQuota, selection::VerifiedProofOfSelection};
+-    use lb_core::sdp::{Locator, SNAPSHOT_FINALIZATION_DELAY, blend::ActivityProof};
++    use lb_core::sdp::{SNAPSHOT_FINALIZATION_DELAY, blend::ActivityProof};
+     use lb_groth16::Fr;
+     use lb_key_management_system_keys::keys::Ed25519Key;
+ 
+@@ -1492,6 +1520,26 @@ mod tests {
+         );
+     }
+ 
++    #[test]
++    fn only_reticulum_locators_pass_the_rns_check() {
++        let locators = |addresses: &[&str]| {
++            let locators = addresses
++                .iter()
++                .map(|address| address.parse::<Locator>().unwrap())
++                .collect::<Vec<_>>();
++            Locators::try_from(locators).unwrap()
++        };
++        let destination = format!("/dns/{}.rns", "0f".repeat(16));
++
++        assert!(check_rns_locators(&locators(&[&destination])).is_ok());
++        for other in ["/ip4/1.1.1.1/udp/3000/quic-v1", "/dns/example.com/udp/3000"] {
++            assert!(matches!(
++                check_rns_locators(&locators(&[&destination, other])),
++                Err(SdpError::NotRnsLocator(refused)) if refused.to_string() == other
++            ));
++        }
++    }
++
+     #[test]
+     fn genesis_declaration_has_no_applied_activity() {
+         let nonce = Nonce::new(Epoch::new(0), 0);
+diff --git a/tests/tf_integration/logos/src/local/provisioning.rs b/tests/tf_integration/logos/src/local/provisioning.rs
+index 8c6ad85..e71214f 100644
+--- a/tests/tf_integration/logos/src/local/provisioning.rs
++++ b/tests/tf_integration/logos/src/local/provisioning.rs
+@@ -711,6 +711,7 @@ fn build_run_config(config: Config, deployment_settings: &DeploymentSettings) ->
+ 
+     let user_config = UserConfig {
+         network: config.network_config,
++        rns: None,
+         blend: config.blend_config.0,
+         time: config.time_config,
+         cryptarchia: build_cryptarchia_user_config(&config.consensus_config),
+diff --git a/tools/config/src/node.rs b/tools/config/src/node.rs
+index 9551b03..629137b 100644
+--- a/tools/config/src/node.rs
++++ b/tools/config/src/node.rs
+@@ -41,6 +41,7 @@ pub fn create_node_user_config(config: GeneralConfig) -> UserConfig {
+ 
+     UserConfig {
+         network: config.network_config,
++        rns: None,
+         blend: config.blend_config.0,
+         time: config.time_config,
+         cryptarchia: cryptarchia_config,
