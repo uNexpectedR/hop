@@ -7,6 +7,8 @@ name = "hop-rns"
 dynamic = ["version"]
 description = "Carries the libp2p connections of a Logos module over Reticulum"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
 dependencies = ["rns==1.6.2", "cryptography"]
 

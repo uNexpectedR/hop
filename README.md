@@ -276,6 +276,11 @@ of 64 KiB.
 It has run on macOS only, with Storage and Delivery between two Macs, and the blockchain on one. Not
 tested yet: Linux, real LoRa radios, more than two hosts, and runs of many hours.
 
+## License
+
+Hop is under the [MIT License](LICENSE). The patches contain lines of the Logos modules that they
+change, which are available under the MIT License as well.
+
 ## License of Reticulum
 
 Reticulum is Copyright (c) 2016-2026 Mark Qvist, under the

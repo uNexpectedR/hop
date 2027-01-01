@@ -54,6 +54,7 @@ exec "$(cd "$(dirname "$at")" && pwd)/files/bin/python3" -I -B -m hop "$@"
 RUN
 chmod +x "$out/hop"
 
+cp "$source/LICENSE" "$out/licenses/Hop.txt"
 cp "$reticulum/LICENSE" "$out/licenses/Reticulum.txt"
 cp "$lib/LICENSE.txt" "$out/licenses/Python.txt" 2>/dev/null || "$python" -Ic 'print(license.__class__ and __import__("site") and "".join(license._Printer__lines or []) or license)' > "$out/licenses/Python.txt"
 for file in "$1"/lib/python"$version"/site-packages/cryptography-*/licenses/*; do
